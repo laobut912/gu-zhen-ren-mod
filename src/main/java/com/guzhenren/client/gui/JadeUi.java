@@ -91,9 +91,9 @@ public final class JadeUi {
         g.fill(x + w - 1, y, x + w, y + h, 0xFF2E5A4E);
     }
 
-    /** Tiêu đề bảng phụ: chữ vàng + gạch chân đồng mảnh. */
+    /** Tiêu đề bảng phụ: chữ vàng (tự co gọn trong lineW) + gạch chân đồng mảnh. */
     public static void header(GuiGraphics g, Font font, String text, int x, int y, int lineW) {
-        g.drawString(font, text, x, y, TEXT_GOLD, false);
+        text(g, font, text, x, y, lineW, TEXT_GOLD, false);
         g.fill(x, y + 9, x + lineW, y + 10, 0x889A7D3A);
     }
 
