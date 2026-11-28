@@ -206,6 +206,16 @@ public final class ModItems {
             CultivationRank.RANK_5, GuPath.ICE, GuCategory.ATTACK, "blizzard_cataclysm",
             rl("minecraft", "blue_ice"), Rarity.EPIC);
 
+    // ==================== TRỨNG TRIỆU HỒI HOANG THÚ 3D ====================
+    public static final DeferredItem<Item> LIGHTNING_WOLF_SPAWN_EGG = ITEMS.register("lightning_wolf_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.LIGHTNING_WOLF, 0x2E384E, 0x5AE1FF, new Item.Properties()));
+
+    public static final DeferredItem<Item> ARMORED_BEAR_SPAWN_EGG = ITEMS.register("armored_bear_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.ARMORED_BEAR, 0x3E2E24, 0xB68A38, new Item.Properties()));
+
+    public static final DeferredItem<Item> BLOOD_BAT_SPAWN_EGG = ITEMS.register("blood_bat_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.BLOOD_BAT, 0x34121C, 0xC81A2E, new Item.Properties()));
+
     private ModItems() {}
 
     private static DeferredItem<GuWormItem> registerGu(

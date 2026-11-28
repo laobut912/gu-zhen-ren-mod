@@ -279,5 +279,11 @@
   "message.guzhenren.primeval_stone_assisted": "Automatically drew %s Primeval Stone(s) to assist essence refinement!",
   "tooltip.guzhenren.star_anchor_hint": "Sneak + Use: Set Star Anchor • Use: Teleport back to anchor",
   "tooltip.guzhenren.curios_passive_hint": "Equip in Curios (Charm/Belt) at 100% refinement for passive bonus",
-  "jade.guzhenren.beast_king_parasite": "Parasitic Gu: %s (Guaranteed drop on defeat)"
+  "jade.guzhenren.beast_king_parasite": "Parasitic Gu: %s (Guaranteed drop on defeat)",
+  "entity.guzhenren.lightning_wolf": "Lightning-Eye Wolf",
+  "entity.guzhenren.armored_bear": "Iron-Armored Bear",
+  "entity.guzhenren.blood_bat": "Crimson Blood Bat",
+  "item.guzhenren.lightning_wolf_spawn_egg": "Lightning-Eye Wolf Spawn Egg",
+  "item.guzhenren.armored_bear_spawn_egg": "Iron-Armored Bear Spawn Egg",
+  "item.guzhenren.blood_bat_spawn_egg": "Crimson Blood Bat Spawn Egg"
 }

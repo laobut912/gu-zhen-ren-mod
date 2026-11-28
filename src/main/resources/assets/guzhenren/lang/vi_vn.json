@@ -279,5 +279,11 @@
   "message.guzhenren.primeval_stone_assisted": "Đã tự động rút thêm %s Nguyên Thạch hỗ trợ Chân Nguyên luyện cổ!",
   "tooltip.guzhenren.star_anchor_hint": "Shift + Kích hoạt: Khắc Ấn Ký tọa độ • Kích hoạt: Thuấn di trở về",
   "tooltip.guzhenren.curios_passive_hint": "Đeo vào ô Curios (Charm/Belt) khi đã Luyện Hóa 100% để kích hoạt nội tại",
-  "jade.guzhenren.beast_king_parasite": "Cổ Ký Sinh: %s (Chắc chắn rơi khi hạ gục)"
+  "jade.guzhenren.beast_king_parasite": "Cổ Ký Sinh: %s (Chắc chắn rơi khi hạ gục)",
+  "entity.guzhenren.lightning_wolf": "Điện Nhãn Lang",
+  "entity.guzhenren.armored_bear": "Thiết Giáp Hùng",
+  "entity.guzhenren.blood_bat": "Huyết Sát Bức",
+  "item.guzhenren.lightning_wolf_spawn_egg": "Trứng Triệu Hồi Điện Nhãn Lang",
+  "item.guzhenren.armored_bear_spawn_egg": "Trứng Triệu Hồi Thiết Giáp Hùng",
+  "item.guzhenren.blood_bat_spawn_egg": "Trứng Triệu Hồi Huyết Sát Bức"
 }

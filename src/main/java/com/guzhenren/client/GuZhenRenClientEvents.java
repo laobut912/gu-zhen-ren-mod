@@ -39,9 +39,24 @@ public final class GuZhenRenClientEvents {
         @SubscribeEvent
         public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
             if (ModList.get().isLoaded("geckolib")) {
-                GeckoClientCompat.registerPhantomRenderer(event, ModEntities.BEAST_PHANTOM.get());
+                GeckoClientCompat.registerAllRenderers(
+                        event,
+                        ModEntities.BEAST_PHANTOM.get(),
+                        ModEntities.LIGHTNING_WOLF.get(),
+                        ModEntities.ARMORED_BEAR.get(),
+                        ModEntities.BLOOD_BAT.get()
+                );
             } else {
                 event.registerEntityRenderer(ModEntities.BEAST_PHANTOM.get(), BeastPhantomFallbackRenderer::new);
+                event.registerEntityRenderer(ModEntities.LIGHTNING_WOLF.get(),
+                        ctx -> new com.guzhenren.client.render.WildBeastFallbackRenderer<>(ctx,
+                                ResourceLocation.fromNamespaceAndPath(GuZhenRenMod.MOD_ID, "textures/entity/lightning_wolf.png"), 0.55f));
+                event.registerEntityRenderer(ModEntities.ARMORED_BEAR.get(),
+                        ctx -> new com.guzhenren.client.render.WildBeastFallbackRenderer<>(ctx,
+                                ResourceLocation.fromNamespaceAndPath(GuZhenRenMod.MOD_ID, "textures/entity/armored_bear.png"), 0.85f));
+                event.registerEntityRenderer(ModEntities.BLOOD_BAT.get(),
+                        ctx -> new com.guzhenren.client.render.WildBeastFallbackRenderer<>(ctx,
+                                ResourceLocation.fromNamespaceAndPath(GuZhenRenMod.MOD_ID, "textures/entity/blood_bat.png"), 0.45f));
             }
             event.registerEntityRenderer(ModEntities.WILD_GU.get(), com.guzhenren.client.render.WildGuRenderer::new);
             event.registerEntityRenderer(ModEntities.CARAVAN_MERCHANT.get(), com.guzhenren.client.render.CaravanMerchantRenderer::new);

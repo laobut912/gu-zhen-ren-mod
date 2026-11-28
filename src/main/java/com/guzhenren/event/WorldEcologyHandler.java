@@ -78,13 +78,12 @@ public final class WorldEcologyHandler {
     public static void promoteToBeastKing(Mob mob, int tier) {
         int clampedTier = Math.clamp(tier, 1, 3);
         RandomSource rand = mob.getRandom();
-        List<Supplier<? extends Item>> pool = switch (clampedTier) {
-            case 1 -> TIER_1_GU;
-            case 2 -> TIER_2_GU;
-            default -> TIER_3_GU;
-        };
-        Item parasiteGu = pool.get(rand.nextInt(pool.size())).get();
+        Item parasiteGu = pickParasiteGuFor(mob, clampedTier, rand);
         ResourceLocation guId = BuiltInRegistries.ITEM.getKey(parasiteGu);
+
+        if (mob instanceof com.guzhenren.content.entity.WildBeastEntity wildBeast) {
+            wildBeast.setKingTier(clampedTier);
+        }
 
         CompoundTag pd = mob.getPersistentData();
         pd.putBoolean(TAG_CHECKED, true);
@@ -126,6 +125,36 @@ public final class WorldEcologyHandler {
         mob.setGlowingTag(true);
     }
 
+    private static Item pickParasiteGuFor(Mob mob, int tier, RandomSource rand) {
+        if (mob instanceof com.guzhenren.content.entity.ArmoredBearEntity) {
+            return switch (tier) {
+                case 1 -> ModItems.BROWN_BEAR_STRENGTH_GU.get();
+                case 2 -> rand.nextBoolean() ? ModItems.ALL_OUT_EFFORT_GU.get() : ModItems.BITTER_STRENGTH_GU.get();
+                default -> rand.nextBoolean() ? ModItems.PULLING_MOUNTAIN_GU.get() : ModItems.SELF_RELIANCE_GU.get();
+            };
+        }
+        if (mob instanceof com.guzhenren.content.entity.BloodBatEntity) {
+            return switch (tier) {
+                case 1 -> ModItems.BLOOD_BLADE_GU.get();
+                case 2 -> rand.nextBoolean() ? ModItems.BLOOD_QI_GU.get() : ModItems.BLOOD_MOON_GU.get();
+                default -> rand.nextBoolean() ? ModItems.BLOOD_SEA_ANCESTRAL_GU.get() : ModItems.BLOOD_SKULL_GU.get();
+            };
+        }
+        if (mob instanceof com.guzhenren.content.entity.LightningWolfEntity) {
+            return switch (tier) {
+                case 1 -> ModItems.WHIRLING_MOON_GU.get();
+                case 2 -> rand.nextBoolean() ? ModItems.GOLDEN_MOON_GU.get() : ModItems.CRIMSON_MOON_GU.get();
+                default -> rand.nextBoolean() ? ModItems.FIXED_IMMORTAL_STAR_GU.get() : ModItems.BLIZZARD_CORE_GU.get();
+            };
+        }
+        List<Supplier<? extends Item>> pool = switch (tier) {
+            case 1 -> TIER_1_GU;
+            case 2 -> TIER_2_GU;
+            default -> TIER_3_GU;
+        };
+        return pool.get(rand.nextInt(pool.size())).get();
+    }
+
     @SubscribeEvent
     public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide || !(event.getEntity() instanceof Monster monster)) return;
@@ -135,10 +164,14 @@ public final class WorldEcologyHandler {
 
         float totalChance = com.guzhenren.config.GuZhenRenConfig.beastKingChance();
         if (totalChance <= 0.0f) return;
+        // 3 loài Hoang Thú 3D có tỉ lệ tiến hóa Thú Vương cao hơn hẳn quái vanilla!
+        if (monster instanceof com.guzhenren.content.entity.WildBeastEntity) {
+            totalChance = Math.min(0.45f, totalChance * 3.5f);
+        }
         float roll = monster.getRandom().nextFloat();
-        if (roll < totalChance * 0.11f) {
+        if (roll < totalChance * 0.14f) {
             promoteToBeastKing(monster, 3);
-        } else if (roll < totalChance * 0.38f) {
+        } else if (roll < totalChance * 0.42f) {
             promoteToBeastKing(monster, 2);
         } else if (roll < totalChance) {
             promoteToBeastKing(monster, 1);

@@ -407,4 +407,31 @@ public class GuZhenRenGameTests {
 
         helper.succeed();
     }
+
+    @GameTest(template = "empty_5x5")
+    public static void customWildBeastsAndKingScaling(GameTestHelper helper) {
+        var wolf = com.guzhenren.registry.ModEntities.LIGHTNING_WOLF.get().create(helper.getLevel());
+        var bear = com.guzhenren.registry.ModEntities.ARMORED_BEAR.get().create(helper.getLevel());
+        var bat = com.guzhenren.registry.ModEntities.BLOOD_BAT.get().create(helper.getLevel());
+        if (wolf == null || bear == null || bat == null) {
+            throw new GameTestAssertException("Failed to create one of the 3 custom 3D Wild Beast entities");
+        }
+
+        com.guzhenren.event.WorldEcologyHandler.promoteToBeastKing(bear, 3);
+        if (bear.getKingTier() != 3 || bear.getVisualScale() < 1.6f) {
+            throw new GameTestAssertException("Armored Bear Myriad King should have kingTier=3 and scale>=1.6f");
+        }
+        String bearGu = bear.getPersistentData().getString(com.guzhenren.event.WorldEcologyHandler.TAG_PARASITE_GU);
+        if (!bearGu.contains("pulling_mountain") && !bearGu.contains("self_reliance")) {
+            throw new GameTestAssertException("Tier 3 Armored Bear King should carry Strength-path Rank 4/5 Gu, got: " + bearGu);
+        }
+
+        com.guzhenren.event.WorldEcologyHandler.promoteToBeastKing(bat, 2);
+        String batGu = bat.getPersistentData().getString(com.guzhenren.event.WorldEcologyHandler.TAG_PARASITE_GU);
+        if (!batGu.contains("blood_")) {
+            throw new GameTestAssertException("Tier 2 Blood Bat King should carry Blood-path Gu, got: " + batGu);
+        }
+
+        helper.succeed();
+    }
 }

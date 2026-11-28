@@ -136,9 +136,9 @@ public final class GuZhenRenCommands {
                                     int tier = IntegerArgumentType.getInteger(ctx, "tier");
                                     var level = player.serverLevel();
                                     net.minecraft.world.entity.Mob mob = switch (tier) {
-                                        case 1 -> net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
-                                        case 2 -> net.minecraft.world.entity.EntityType.VINDICATOR.create(level);
-                                        default -> net.minecraft.world.entity.EntityType.RAVAGER.create(level);
+                                        case 1 -> com.guzhenren.registry.ModEntities.LIGHTNING_WOLF.get().create(level);
+                                        case 2 -> com.guzhenren.registry.ModEntities.BLOOD_BAT.get().create(level);
+                                        default -> com.guzhenren.registry.ModEntities.ARMORED_BEAR.get().create(level);
                                     };
                                     if (mob != null) {
                                         var pos = player.position().add(player.getLookAngle().scale(6.0));
