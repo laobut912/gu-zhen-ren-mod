@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_purple_crystal_relic",
+  "result_gu": "guzhenren:purple_crystal_relic_gu",
+  "primary_gu": "guzhenren:yellow_gold_relic_gu",
+  "secondary_ingredients": [
+    "guzhenren:primeval_stone",
+    "minecraft:amethyst_block",
+    "minecraft:diamond"
+  ],
+  "min_rank": "rank_5",
+  "essence_cost": 72.0,
+  "base_success_chance": 0.38,
+  "backlash_damage": 10.0,
+  "requires_unlock": true
+}

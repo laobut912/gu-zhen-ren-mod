@@ -17,7 +17,6 @@ COMPANION_VERSION_IDS = [
     "eYz2YBGT",  # Jade 1.21.1 NeoForge
     "fTQxFFMT",  # GeckoLib 4 1.21.1 NeoForge
     "8lywiRts",  # Curios API 1.21.1 NeoForge
-    "BIogJv2D",  # Patchouli 1.21.1 NeoForge
     "vZJqd9VN",  # LDLib2 1.21.1 NeoForge
 ]
 
@@ -55,7 +54,7 @@ def main():
         "game": "minecraft",
         "versionId": version_str,
         "name": f"Cổ Chân Nhân (Gu Zhen Ren) Full Ecosystem {version_str}",
-        "summary": "Trọn bộ Modpack Cổ Chân Nhân (NeoForge 1.21.1) tích hợp sẵn JEI, Jade, Patchouli, GeckoLib 4, Curios API & LDLib2.",
+        "summary": "Trọn bộ Modpack Cổ Chân Nhân (NeoForge 1.21.1) tích hợp sẵn JEI, Jade, GeckoLib 4, Curios API & LDLib2.",
         "files": files_manifest,
         "dependencies": {
             "minecraft": "1.21.1",

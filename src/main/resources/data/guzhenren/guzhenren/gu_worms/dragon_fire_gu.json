@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:dragon_fire_gu",
+  "rank": "rank_4",
+  "path": "fire",
+  "category": "attack",
+  "essence_cost": 14.0,
+  "cooldown_ticks": 75,
+  "feed_item": "minecraft:blaze_powder",
+  "feed_restore": 45.0,
+  "hunger_decay_per_day": 30.0,
+  "action_type": "dragon_fire_breath",
+  "magnitude": 21.0,
+  "consumable": false
+}

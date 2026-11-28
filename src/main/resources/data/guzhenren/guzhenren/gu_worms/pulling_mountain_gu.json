@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:pulling_mountain_gu",
+  "rank": "rank_5",
+  "path": "strength",
+  "category": "attack",
+  "essence_cost": 18.0,
+  "cooldown_ticks": 120,
+  "feed_item": "guzhenren:beast_tendon",
+  "feed_restore": 38.0,
+  "hunger_decay_per_day": 38.0,
+  "action_type": "pulling_mountain_crush",
+  "magnitude": 28.0,
+  "consumable": false
+}

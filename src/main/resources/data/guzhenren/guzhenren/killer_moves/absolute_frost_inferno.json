@@ -1,0 +1,16 @@
+{
+  "id": "guzhenren:absolute_frost_inferno",
+  "translation_key": "killermove.guzhenren.absolute_frost_inferno",
+  "path": "ice",
+  "min_rank": "rank_5",
+  "core_gu": "guzhenren:blizzard_core_gu",
+  "support_gus": [
+    "guzhenren:dragon_fire_gu",
+    "guzhenren:golden_bell_shield_gu"
+  ],
+  "essence_cost": 46.0,
+  "cooldown_ticks": 185,
+  "backlash_damage": 10.0,
+  "effect_type": "absolute_frost_inferno",
+  "base_power": 42.0
+}

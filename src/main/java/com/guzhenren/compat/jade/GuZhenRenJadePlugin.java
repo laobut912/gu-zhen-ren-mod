@@ -30,9 +30,12 @@ public class GuZhenRenJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(GuBlockProvider.INSTANCE, SpiritSpringBlock.class);
         registration.registerBlockComponent(GuBlockProvider.INSTANCE, RefinementCauldronBlock.class);
         registration.registerBlockComponent(GuBlockProvider.INSTANCE, FlowerBlock.class);
+        registration.registerBlockComponent(GuBlockProvider.INSTANCE, com.guzhenren.content.block.InheritanceSteleBlock.class);
 
         registration.registerEntityComponent(GuEntityProvider.INSTANCE, Player.class);
         registration.registerEntityComponent(GuEntityProvider.INSTANCE, BeastPhantomEntity.class);
+        registration.registerEntityComponent(GuEntityProvider.INSTANCE, com.guzhenren.content.entity.WildGuEntity.class);
+        registration.registerEntityComponent(GuEntityProvider.INSTANCE, com.guzhenren.content.entity.CaravanMerchantEntity.class);
     }
 
     private enum GuBlockProvider implements IBlockComponentProvider {
@@ -48,6 +51,10 @@ public class GuZhenRenJadePlugin implements IWailaPlugin {
                 tooltip.add(Component.translatable("jade.guzhenren.refinement_altar_2").withStyle(ChatFormatting.YELLOW));
             } else if (accessor.getBlock() == ModBlocks.MOON_ORCHID.get()) {
                 tooltip.add(Component.translatable("jade.guzhenren.moon_orchid").withStyle(ChatFormatting.BLUE));
+            } else if (accessor.getBlock() == ModBlocks.INHERITANCE_STELE.get()) {
+                boolean claimed = accessor.getBlockState().getValue(com.guzhenren.content.block.InheritanceSteleBlock.CLAIMED);
+                tooltip.add(Component.translatable(claimed ? "jade.guzhenren.stele_claimed" : "jade.guzhenren.stele_ready")
+                        .withStyle(claimed ? ChatFormatting.GRAY : ChatFormatting.GOLD));
             }
         }
 
@@ -72,6 +79,11 @@ public class GuZhenRenJadePlugin implements IWailaPlugin {
                 }
             } else if (accessor.getEntity() instanceof BeastPhantomEntity) {
                 tooltip.add(Component.translatable("jade.guzhenren.beast_phantom").withStyle(ChatFormatting.GOLD));
+            } else if (accessor.getEntity() instanceof com.guzhenren.content.entity.WildGuEntity wildGu) {
+                tooltip.add(Component.translatable("jade.guzhenren.wild_gu_hint", wildGu.getGuStack().getHoverName())
+                        .withStyle(ChatFormatting.AQUA));
+            } else if (accessor.getEntity() instanceof com.guzhenren.content.entity.CaravanMerchantEntity) {
+                tooltip.add(Component.translatable("jade.guzhenren.caravan_merchant").withStyle(ChatFormatting.YELLOW));
             }
         }
 

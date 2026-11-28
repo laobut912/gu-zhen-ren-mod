@@ -1,0 +1,16 @@
+{
+  "id": "guzhenren:crimson_blood_sea_domain",
+  "translation_key": "killermove.guzhenren.crimson_blood_sea_domain",
+  "path": "blood",
+  "min_rank": "rank_5",
+  "core_gu": "guzhenren:blood_sea_ancestral_gu",
+  "support_gus": [
+    "guzhenren:blood_qi_gu",
+    "guzhenren:blood_moon_gu"
+  ],
+  "essence_cost": 48.0,
+  "cooldown_ticks": 190,
+  "backlash_damage": 11.0,
+  "effect_type": "crimson_blood_sea_domain",
+  "base_power": 44.0
+}

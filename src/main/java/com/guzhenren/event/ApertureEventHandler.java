@@ -55,10 +55,6 @@ public final class ApertureEventHandler {
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
-            if (!serverPlayer.getPersistentData().getBoolean("guzhenren_starter_book")) {
-                serverPlayer.getPersistentData().putBoolean("guzhenren_starter_book", true);
-                serverPlayer.getInventory().add(new ItemStack(ModItems.REN_ZU_BOOK.get()));
-            }
             ModNetworking.syncAperture(serverPlayer);
         }
     }

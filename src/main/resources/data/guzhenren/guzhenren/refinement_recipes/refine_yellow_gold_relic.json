@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_yellow_gold_relic",
+  "result_gu": "guzhenren:yellow_gold_relic_gu",
+  "primary_gu": "guzhenren:white_silver_relic_gu",
+  "secondary_ingredients": [
+    "guzhenren:primeval_stone",
+    "guzhenren:primeval_stone",
+    "minecraft:gold_block"
+  ],
+  "min_rank": "rank_4",
+  "essence_cost": 60.0,
+  "base_success_chance": 0.45,
+  "backlash_damage": 8.0,
+  "requires_unlock": true
+}

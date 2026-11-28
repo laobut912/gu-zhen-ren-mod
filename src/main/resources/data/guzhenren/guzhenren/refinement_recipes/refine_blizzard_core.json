@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_blizzard_core",
+  "result_gu": "guzhenren:blizzard_core_gu",
+  "primary_gu": "guzhenren:frost_breath_gu",
+  "secondary_ingredients": [
+    "minecraft:blue_ice",
+    "minecraft:blue_ice",
+    "minecraft:diamond"
+  ],
+  "min_rank": "rank_4",
+  "essence_cost": 66.0,
+  "base_success_chance": 0.42,
+  "backlash_damage": 9.5,
+  "requires_unlock": true
+}

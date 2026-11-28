@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "guzhenren:block/inheritance_stele_claimed"
+  }
+}

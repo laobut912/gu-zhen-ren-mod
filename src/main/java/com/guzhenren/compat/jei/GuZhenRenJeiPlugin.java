@@ -86,8 +86,7 @@ public class GuZhenRenJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(new ItemStack(ModItems.REFINEMENT_CAULDRON_ITEM.get()), REFINEMENT_TYPE);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.REN_ZU_BOOK.get()), REFINEMENT_TYPE, KILLER_MOVE_TYPE, FEEDING_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.REFINEMENT_CAULDRON_ITEM.get()), REFINEMENT_TYPE, KILLER_MOVE_TYPE, FEEDING_TYPE);
     }
 
     // ==================== 1. ĐỈNH LÔ HỢP LUYỆN ====================

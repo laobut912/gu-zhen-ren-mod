@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_blood_sea_ancestral",
+  "result_gu": "guzhenren:blood_sea_ancestral_gu",
+  "primary_gu": "guzhenren:blood_skull_gu",
+  "secondary_ingredients": [
+    "guzhenren:blood_qi_gu",
+    "guzhenren:blood_essence",
+    "minecraft:nether_wart"
+  ],
+  "min_rank": "rank_4",
+  "essence_cost": 70.0,
+  "base_success_chance": 0.38,
+  "backlash_damage": 11.0,
+  "requires_unlock": true
+}

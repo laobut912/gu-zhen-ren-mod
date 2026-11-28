@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "claimed=false": {
+      "model": "guzhenren:block/inheritance_stele"
+    },
+    "claimed=true": {
+      "model": "guzhenren:block/inheritance_stele_claimed"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:blizzard_core_gu",
+  "rank": "rank_5",
+  "path": "ice",
+  "category": "attack",
+  "essence_cost": 17.0,
+  "cooldown_ticks": 120,
+  "feed_item": "minecraft:blue_ice",
+  "feed_restore": 42.0,
+  "hunger_decay_per_day": 36.0,
+  "action_type": "blizzard_cataclysm",
+  "magnitude": 26.0,
+  "consumable": false
+}

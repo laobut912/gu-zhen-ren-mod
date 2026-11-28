@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:crimson_moon_gu",
+  "rank": "rank_4",
+  "path": "moon",
+  "category": "attack",
+  "essence_cost": 14.0,
+  "cooldown_ticks": 60,
+  "feed_item": "guzhenren:moon_orchid_petal",
+  "feed_restore": 42.0,
+  "hunger_decay_per_day": 30.0,
+  "action_type": "crimson_moon_fan",
+  "magnitude": 19.0,
+  "consumable": false
+}

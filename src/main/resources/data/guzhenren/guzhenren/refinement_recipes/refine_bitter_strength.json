@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_bitter_strength",
+  "result_gu": "guzhenren:bitter_strength_gu",
+  "primary_gu": "guzhenren:all_out_effort_gu",
+  "secondary_ingredients": [
+    "guzhenren:beast_tendon",
+    "guzhenren:beast_tendon",
+    "minecraft:blaze_powder"
+  ],
+  "min_rank": "rank_3",
+  "essence_cost": 54.0,
+  "base_success_chance": 0.5,
+  "backlash_damage": 7.5,
+  "requires_unlock": false
+}

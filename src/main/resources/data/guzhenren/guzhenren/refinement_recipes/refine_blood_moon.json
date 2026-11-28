@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_blood_moon",
+  "result_gu": "guzhenren:blood_moon_gu",
+  "primary_gu": "guzhenren:golden_moon_gu",
+  "secondary_ingredients": [
+    "guzhenren:blood_blade_gu",
+    "guzhenren:blood_essence",
+    "guzhenren:moon_orchid_petal"
+  ],
+  "min_rank": "rank_3",
+  "essence_cost": 56.0,
+  "base_success_chance": 0.48,
+  "backlash_damage": 8.0,
+  "requires_unlock": false
+}

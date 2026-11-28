@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_white_silver_relic",
+  "result_gu": "guzhenren:white_silver_relic_gu",
+  "primary_gu": "guzhenren:red_steel_relic_gu",
+  "secondary_ingredients": [
+    "guzhenren:primeval_stone",
+    "guzhenren:primeval_stone",
+    "minecraft:iron_block"
+  ],
+  "min_rank": "rank_3",
+  "essence_cost": 48.0,
+  "base_success_chance": 0.55,
+  "backlash_damage": 6.0,
+  "requires_unlock": false
+}

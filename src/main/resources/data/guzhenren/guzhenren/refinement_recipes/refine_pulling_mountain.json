@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_pulling_mountain",
+  "result_gu": "guzhenren:pulling_mountain_gu",
+  "primary_gu": "guzhenren:bitter_strength_gu",
+  "secondary_ingredients": [
+    "guzhenren:all_out_effort_gu",
+    "guzhenren:beast_tendon",
+    "minecraft:obsidian"
+  ],
+  "min_rank": "rank_4",
+  "essence_cost": 68.0,
+  "base_success_chance": 0.4,
+  "backlash_damage": 10.0,
+  "requires_unlock": true
+}

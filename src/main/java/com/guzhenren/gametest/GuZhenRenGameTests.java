@@ -215,4 +215,86 @@ public class GuZhenRenGameTests {
 
         helper.succeed();
     }
+
+    @GameTest(template = "empty_5x5")
+    public static void rank5PeakAndSignatureGu(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ApertureData ap = ModAttachments.getAperture(player);
+        ap.awakenWithGrade(AptitudeGrade.GRADE_A, helper.getLevel().random);
+        ap.setRank(CultivationRank.RANK_5);
+        ap.setSubStage(SubStage.UPPER);
+        ap.setCurrentEssence(ap.getMaxEssence());
+
+        // Dùng Tử Tinh Xá Lợi Cổ (Ngũ Chuyển) đột phá tức thì lên Ngũ Chuyển Đỉnh Phong
+        ap.getStoredGu().set(0, new ItemStack(ModItems.PURPLE_CRYSTAL_RELIC_GU.get()));
+        if (!GuActionEngine.activateSlot(player, 0)) {
+            throw new GameTestAssertException("Purple Crystal Relic Gu failed to activate at Rank 5 Upper");
+        }
+        if (ap.getRank() != CultivationRank.RANK_5 || ap.getSubStage() != SubStage.PEAK) {
+            throw new GameTestAssertException("Expected Rank 5 Peak after Purple Crystal Relic Gu, got " + ap.getRank() + "/" + ap.getSubStage());
+        }
+
+        // Kích hoạt Bạt Sơn Cổ (Ngũ Chuyển Lực Đạo) và Cố Định Tinh Quang Cổ (đánh dấu tọa độ)
+        ap.setCurrentEssence(ap.getMaxEssence());
+        ap.getStoredGu().set(1, new ItemStack(ModItems.PULLING_MOUNTAIN_GU.get()));
+        if (!GuActionEngine.activateSlot(player, 1)) {
+            throw new GameTestAssertException("Pulling Mountain Gu (Rank 5) failed to activate");
+        }
+
+        ap.setCurrentEssence(ap.getMaxEssence());
+        ap.getStoredGu().set(2, new ItemStack(ModItems.FIXED_IMMORTAL_STAR_GU.get()));
+        if (!GuActionEngine.activateSlot(player, 2)) {
+            throw new GameTestAssertException("Fixed Starlight Gu failed to set star anchor");
+        }
+        if (!player.getPersistentData().getBoolean("guzhenren_star_set")) {
+            throw new GameTestAssertException("Star anchor NBT flag not set after Fixed Starlight Gu activation");
+        }
+
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_5x5")
+    public static void openWorldEcologySystems(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ApertureData ap = ModAttachments.getAperture(player);
+        ap.awakenWithGrade(AptitudeGrade.GRADE_A, helper.getLevel().random);
+        ap.setRank(CultivationRank.RANK_3);
+
+        // 1. Bắt Cổ Trùng Hoang Dã (WildGuEntity)
+        var wild = com.guzhenren.registry.ModEntities.WILD_GU.get().create(helper.getLevel());
+        if (wild == null) {
+            throw new GameTestAssertException("Failed to create WildGuEntity");
+        }
+        wild.setGuStack(new ItemStack(ModItems.MOONLIGHT_GU.get()));
+        helper.getLevel().addFreshEntity(wild);
+        if (!wild.captureBy(player, helper.getLevel())) {
+            throw new GameTestAssertException("Rank 3 cultivator should capture Rank 1 WildGuEntity with 100% chance");
+        }
+        boolean foundWild = player.getInventory().items.stream().anyMatch(s ->
+                s.is(ModItems.MOONLIGHT_GU.get())
+                        && !s.getOrDefault(ModDataComponents.GU_INSTANCE, GuInstanceData.DEFAULT_TAMED).isFullyRefined());
+        if (!foundWild) {
+            throw new GameTestAssertException("Captured Wild Gu should enter player inventory unrefined (0%)");
+        }
+
+        // 2. Thương Nhân Cổ Sư (CaravanMerchantEntity) có giao dịch Nguyên Thạch
+        var merchant = com.guzhenren.registry.ModEntities.CARAVAN_MERCHANT.get().create(helper.getLevel());
+        if (merchant == null || merchant.getOffers().isEmpty()) {
+            throw new GameTestAssertException("CaravanMerchantEntity should populate Primeval Stone trade offers");
+        }
+
+        // 3. Thăng cấp Vạn Thú Vương (Tier 3) có Cổ Hoang Dã ký sinh & tăng máu
+        var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(helper.getLevel());
+        if (zombie == null) {
+            throw new GameTestAssertException("Failed to create test Zombie");
+        }
+        double baseHp = zombie.getMaxHealth();
+        com.guzhenren.event.WorldEcologyHandler.promoteToBeastKing(zombie, 3);
+        if (zombie.getPersistentData().getInt(com.guzhenren.event.WorldEcologyHandler.TAG_BEAST_KING_TIER) != 3
+                || zombie.getMaxHealth() <= baseHp * 4.0) {
+            throw new GameTestAssertException("Beast King Tier 3 promotion did not apply NBT tag or HP boost");
+        }
+
+        helper.succeed();
+    }
 }

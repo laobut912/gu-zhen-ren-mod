@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_self_reliance",
+  "result_gu": "guzhenren:self_reliance_gu",
+  "primary_gu": "guzhenren:vitality_leaf_gu",
+  "secondary_ingredients": [
+    "guzhenren:beast_tendon",
+    "guzhenren:beast_tendon",
+    "minecraft:golden_apple"
+  ],
+  "min_rank": "rank_3",
+  "essence_cost": 52.0,
+  "base_success_chance": 0.52,
+  "backlash_damage": 7.0,
+  "requires_unlock": false
+}

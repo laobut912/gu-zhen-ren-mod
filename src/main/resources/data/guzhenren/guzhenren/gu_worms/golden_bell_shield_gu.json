@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:golden_bell_shield_gu",
+  "rank": "rank_4",
+  "path": "earth",
+  "category": "defense",
+  "essence_cost": 14.0,
+  "cooldown_ticks": 140,
+  "feed_item": "minecraft:gold_ingot",
+  "feed_restore": 45.0,
+  "hunger_decay_per_day": 26.0,
+  "action_type": "golden_bell_barrier",
+  "magnitude": 18.0,
+  "consumable": false
+}

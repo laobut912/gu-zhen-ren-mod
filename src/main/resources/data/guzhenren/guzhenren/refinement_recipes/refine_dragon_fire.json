@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_dragon_fire",
+  "result_gu": "guzhenren:dragon_fire_gu",
+  "primary_gu": "guzhenren:fire_seed_gu",
+  "secondary_ingredients": [
+    "minecraft:blaze_powder",
+    "minecraft:blaze_powder",
+    "minecraft:magma_cream"
+  ],
+  "min_rank": "rank_3",
+  "essence_cost": 54.0,
+  "base_success_chance": 0.5,
+  "backlash_damage": 7.5,
+  "requires_unlock": false
+}

@@ -420,8 +420,236 @@ public final class GuActionEngine {
                 player.displayClientMessage(Component.translatable("message.guzhenren.treasure_lotus_bloom"), true);
                 yield true;
             }
+
+            // ==================== GIAI ĐOẠN 2B: XÁ LỢI & CỔ TRÙNG TAM -> NGŨ CHUYỂN ĐỈNH PHONG ====================
+            case "relic_rank_3" -> triggerRelic(player, level, aperture, CultivationRank.RANK_3, 1.0f);
+            case "relic_rank_4" -> triggerRelic(player, level, aperture, CultivationRank.RANK_4, 0.9f);
+            case "relic_rank_5" -> triggerRelic(player, level, aperture, CultivationRank.RANK_5, 0.8f);
+
+            case "bitter_strength_burst" -> {
+                float missingRatio = Math.clamp(1.0f - (player.getHealth() / Math.max(1.0f, player.getMaxHealth())), 0.0f, 0.9f);
+                float dmg = power * (1.0f + missingRatio * 1.6f);
+                ModEntities.spawnBeastPhantom(level, player, 32);
+                unleashStrengthShockwave(player, level, 7.5, dmg, 1.35);
+                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 200, 2));
+                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 160, 1));
+                aperture.addDaoMarks(GuPath.STRENGTH, 2);
+                level.playSound(null, player.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 0.9f, 0.9f);
+                yield true;
+            }
+            case "self_reliance_heal" -> {
+                int strMarks = aperture.getDaoMarks(GuPath.STRENGTH);
+                float healAmt = Math.min(player.getMaxHealth(), 8.0f + strMarks * 0.16f + power * 0.25f);
+                player.heal(healAmt);
+                player.removeEffect(MobEffects.POISON);
+                player.removeEffect(MobEffects.WITHER);
+                player.removeEffect(MobEffects.WEAKNESS);
+                player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 1));
+                level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.0, player.getZ(), 26, 0.4, 0.6, 0.4, 0.1);
+                level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.0f, 1.2f);
+                yield true;
+            }
+            case "pulling_mountain_crush" -> {
+                ModEntities.spawnBeastPhantom(level, player, 50);
+                level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, player.getX(), player.getY() + 1.0, player.getZ(), 2, 1.2, 0.4, 1.2, 0.05);
+                level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, player.getX(), player.getY() + 0.5, player.getZ(), 45, 4.5, 0.6, 4.5, 0.08);
+                AABB box = player.getBoundingBox().inflate(10.0);
+                for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box,
+                        e -> e != player && e.isAlive() && !e.isAlliedTo(player))) {
+                    target.hurt(level.damageSources().playerAttack(player), power * 1.45f);
+                    Vec3 push = target.position().subtract(player.position()).normalize().scale(1.65);
+                    target.push(push.x, 0.95, push.z);
+                    target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 140, 2));
+                }
+                level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.2f, 0.7f);
+                yield true;
+            }
+            case "blood_qi_nova" -> {
+                if (player.getHealth() > 4.0f) {
+                    player.setHealth(player.getHealth() - 2.0f);
+                }
+                level.sendParticles(ParticleTypes.CRIMSON_SPORE, player.getX(), player.getY() + 1.0, player.getZ(), 70, 3.5, 0.8, 3.5, 0.15);
+                float totalDealt = 0.0f;
+                for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(8.0),
+                        e -> e != player && e.isAlive() && !e.isAlliedTo(player))) {
+                    if (target.hurt(level.damageSources().indirectMagic(player, player), power)) {
+                        totalDealt += power;
+                        target.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 1));
+                    }
+                }
+                if (totalDealt > 0.0f) {
+                    player.heal(Math.min(12.0f, totalDealt * 0.30f));
+                }
+                aperture.addDemonicScore(1);
+                level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.7f, 1.4f);
+                yield true;
+            }
+            case "blood_moon_crescent" -> {
+                fireCrescentBeam(player, level, 22.0, power * 1.3f, true, ParticleTypes.DAMAGE_INDICATOR, 0.25f);
+                level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_RIPTIDE_2.value(), SoundSource.PLAYERS, 1.0f, 0.95f);
+                yield true;
+            }
+            case "blood_sea_vortex" -> {
+                Vec3 center = player.position().add(player.getLookAngle().normalize().scale(6.0));
+                level.sendParticles(ParticleTypes.CRIMSON_SPORE, center.x, center.y + 1.0, center.z, 110, 4.5, 1.4, 4.5, 0.2);
+                level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, center.x, center.y + 1.2, center.z, 35, 3.5, 1.0, 3.5, 0.1);
+                AABB box = new AABB(center.x - 11, center.y - 4, center.z - 11, center.x + 11, center.y + 5, center.z + 11);
+                float totalHeal = 0.0f;
+                for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box,
+                        e -> e != player && e.isAlive() && !e.isAlliedTo(player))) {
+                    Vec3 pull = center.subtract(target.position()).normalize().scale(0.85);
+                    target.push(pull.x, 0.25, pull.z);
+                    if (target.hurt(level.damageSources().indirectMagic(player, player), power * 1.55f)) {
+                        target.addEffect(new MobEffectInstance(MobEffects.WITHER, 140, 2));
+                        totalHeal += 2.5f;
+                    }
+                }
+                if (totalHeal > 0.0f) {
+                    player.heal(Math.min(16.0f, totalHeal));
+                }
+                aperture.addDemonicScore(4);
+                aperture.addDaoMarks(GuPath.BLOOD, 2);
+                level.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.75f, 1.35f);
+                yield true;
+            }
+            case "crimson_moon_fan" -> {
+                Vec3 baseDir = player.getLookAngle().normalize();
+                for (double deg : new double[]{-14.0, 0.0, 14.0}) {
+                    double rad = Math.toRadians(deg);
+                    double cos = Math.cos(rad), sin = Math.sin(rad);
+                    Vec3 dir = new Vec3(baseDir.x * cos - baseDir.z * sin, baseDir.y, baseDir.x * sin + baseDir.z * cos).normalize();
+                    fireBeamDir(player, level, player.getEyePosition(), dir, 22.0, power * 1.15f, true, ParticleTypes.FLAME, 0.0f);
+                }
+                level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.1f, 0.85f);
+                yield true;
+            }
+            case "golden_bell_barrier" -> {
+                player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 300, 2));
+                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 300, 1));
+                player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 300, 0));
+                level.sendParticles(ParticleTypes.WAX_ON, player.getX(), player.getY() + 1.0, player.getZ(), 45, 1.2, 1.0, 1.2, 0.1);
+                for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(5.0),
+                        e -> e != player && e.isAlive() && !e.isAlliedTo(player))) {
+                    Vec3 push = target.position().subtract(player.position()).normalize().scale(1.4);
+                    target.push(push.x, 0.45, push.z);
+                    target.hurt(level.damageSources().indirectMagic(player, player), power * 0.45f);
+                }
+                level.playSound(null, player.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.2f, 1.05f);
+                yield true;
+            }
+            case "star_anchor_teleport" -> {
+                var pd = player.getPersistentData();
+                String dimKey = level.dimension().location().toString();
+                if (player.isShiftKeyDown() || !pd.getBoolean("guzhenren_star_set")) {
+                    pd.putBoolean("guzhenren_star_set", true);
+                    pd.putDouble("guzhenren_star_x", player.getX());
+                    pd.putDouble("guzhenren_star_y", player.getY());
+                    pd.putDouble("guzhenren_star_z", player.getZ());
+                    pd.putString("guzhenren_star_dim", dimKey);
+                    level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 35, 0.5, 0.8, 0.5, 0.06);
+                    level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.5f);
+                    player.displayClientMessage(Component.translatable("message.guzhenren.star_anchor_set",
+                            Math.round(player.getX()), Math.round(player.getY()), Math.round(player.getZ())), true);
+                    yield true;
+                }
+                if (!dimKey.equals(pd.getString("guzhenren_star_dim"))) {
+                    player.displayClientMessage(Component.translatable("message.guzhenren.star_anchor_wrong_dim"), true);
+                    yield false;
+                }
+                double tx = pd.getDouble("guzhenren_star_x");
+                double ty = pd.getDouble("guzhenren_star_y");
+                double tz = pd.getDouble("guzhenren_star_z");
+                level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.0, player.getZ(), 50, 0.5, 0.8, 0.5, 0.2);
+                player.teleportTo(tx, ty, tz);
+                player.resetFallDistance();
+                level.sendParticles(ParticleTypes.END_ROD, tx, ty + 1.0, tz, 50, 0.6, 0.9, 0.6, 0.12);
+                level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0f, 1.2f);
+                player.displayClientMessage(Component.translatable("message.guzhenren.star_anchor_warped"), true);
+                yield true;
+            }
+            case "dragon_fire_breath" -> {
+                Vec3 eye = player.getEyePosition();
+                Vec3 look = player.getLookAngle().normalize();
+                for (double d = 1.5; d <= 14.0; d += 1.0) {
+                    Vec3 pt = eye.add(look.scale(d));
+                    double spread = 0.6 + d * 0.14;
+                    level.sendParticles(ParticleTypes.FLAME, pt.x, pt.y, pt.z, 8, spread * 0.4, spread * 0.3, spread * 0.4, 0.04);
+                    level.sendParticles(ParticleTypes.DRAGON_BREATH, pt.x, pt.y, pt.z, 3, spread * 0.3, spread * 0.2, spread * 0.3, 0.02);
+                    AABB box = new AABB(pt.x - spread, pt.y - spread, pt.z - spread, pt.x + spread, pt.y + spread, pt.z + spread);
+                    for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box,
+                            e -> e != player && e.isAlive() && !e.isAlliedTo(player))) {
+                        target.hurt(level.damageSources().inFire(), power * 1.15f);
+                        target.igniteForSeconds(7);
+                    }
+                }
+                level.playSound(null, player.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 0.8f, 1.2f);
+                yield true;
+            }
+            case "blizzard_cataclysm" -> {
+                level.sendParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getY() + 1.2, player.getZ(), 120, 4.5, 1.2, 4.5, 0.15);
+                level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.8, player.getZ(), 40, 4.0, 0.6, 4.0, 0.08);
+                AABB box = player.getBoundingBox().inflate(9.0);
+                for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box,
+                        e -> e != player && e.isAlive() && !e.isAlliedTo(player))) {
+                    target.hurt(level.damageSources().freeze(), power * 1.5f);
+                    target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 4));
+                    target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 160, 1));
+                    target.setTicksFrozen(360);
+                }
+                BlockPos center = player.blockPosition();
+                for (BlockPos pos : BlockPos.betweenClosed(center.offset(-5, -1, -5), center.offset(5, 0, 5))) {
+                    if (level.getBlockState(pos).is(Blocks.WATER)) {
+                        level.setBlockAndUpdate(pos, Blocks.FROSTED_ICE.defaultBlockState());
+                    }
+                }
+                level.playSound(null, player.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.2f, 0.65f);
+                yield true;
+            }
             default -> false;
         };
+    }
+
+    private static boolean triggerRelic(ServerPlayer player, ServerLevel level, ApertureData aperture, CultivationRank targetRank, float pitch) {
+        if (!aperture.instantMinorBreakthrough(targetRank)) {
+            player.displayClientMessage(Component.translatable("message.guzhenren.relic_invalid_stage"), true);
+            return false;
+        }
+        level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0f, pitch);
+        level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 32, 0.5, 0.7, 0.5, 0.1);
+        player.sendSystemMessage(Component.translatable("message.guzhenren.breakthrough_success",
+                Component.translatable(aperture.getRank().getTranslationKey()),
+                Component.translatable(aperture.getSubStage().getTranslationKey())));
+        return true;
+    }
+
+    private static void fireBeamDir(
+            ServerPlayer player,
+            ServerLevel level,
+            Vec3 eye,
+            Vec3 dir,
+            double maxRange,
+            float damage,
+            boolean pierceAll,
+            ParticleOptions particle,
+            float lifestealRatio
+    ) {
+        for (double d = 1.0; d <= maxRange; d += 0.85) {
+            Vec3 p = eye.add(dir.scale(d));
+            level.sendParticles(particle, p.x, p.y, p.z, 2, 0.1, 0.1, 0.1, 0.01);
+            AABB sliceBox = new AABB(p.x - 0.85, p.y - 0.85, p.z - 0.85, p.x + 0.85, p.y + 0.85, p.z + 0.85);
+            List<LivingEntity> hits = level.getEntitiesOfClass(LivingEntity.class, sliceBox,
+                    e -> e != player && e.isAlive() && !e.isAlliedTo(player));
+            if (!hits.isEmpty()) {
+                for (LivingEntity target : hits) {
+                    boolean hurt = target.hurt(level.damageSources().indirectMagic(player, player), damage);
+                    if (hurt && lifestealRatio > 0.0f) {
+                        player.heal(damage * lifestealRatio);
+                    }
+                }
+                if (!pierceAll) break;
+            }
+        }
     }
 
     public static void fireCrescentBeam(

@@ -124,12 +124,11 @@ configurations {
 }
 
 dependencies {
-    // Hệ sinh thái 6 Mod Phụ Trợ NeoForge 1.21.1 (Optional / Soft-Integrated + Modpack Ready)
+    // Hệ sinh thái 5 Mod Phụ Trợ NeoForge 1.21.1 (Optional / Soft-Integrated + Modpack Ready)
     compileOnly "maven.modrinth:jei:vlNHlgS9"
     compileOnly "maven.modrinth:jade:eYz2YBGT"
     compileOnly "maven.modrinth:geckolib:fTQxFFMT"
     compileOnly "maven.modrinth:curios:8lywiRts"
-    compileOnly "maven.modrinth:patchouli:BIogJv2D"
     compileOnly "maven.modrinth:ldlib:vZJqd9VN"
 }
 

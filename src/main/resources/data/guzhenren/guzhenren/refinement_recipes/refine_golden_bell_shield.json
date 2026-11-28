@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_golden_bell_shield",
+  "result_gu": "guzhenren:golden_bell_shield_gu",
+  "primary_gu": "guzhenren:white_jade_gu",
+  "secondary_ingredients": [
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:bell"
+  ],
+  "min_rank": "rank_3",
+  "essence_cost": 52.0,
+  "base_success_chance": 0.52,
+  "backlash_damage": 7.0,
+  "requires_unlock": false
+}

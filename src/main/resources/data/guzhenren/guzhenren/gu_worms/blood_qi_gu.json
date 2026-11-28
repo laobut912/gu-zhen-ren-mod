@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:blood_qi_gu",
+  "rank": "rank_4",
+  "path": "blood",
+  "category": "attack",
+  "essence_cost": 13.0,
+  "cooldown_ticks": 75,
+  "feed_item": "guzhenren:blood_essence",
+  "feed_restore": 42.0,
+  "hunger_decay_per_day": 34.0,
+  "action_type": "blood_qi_nova",
+  "magnitude": 20.0,
+  "consumable": false
+}

@@ -42,6 +42,14 @@ public final class ModBlocks {
                     .offsetType(BlockBehaviour.OffsetType.XZ)
                     .pushReaction(PushReaction.DESTROY)));
 
+    public static final DeferredBlock<Block> INHERITANCE_STELE = BLOCKS.register("inheritance_stele",
+            () -> new com.guzhenren.content.block.InheritanceSteleBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(6.0f, 36.0f)
+                    .lightLevel(s -> s.getValue(com.guzhenren.content.block.InheritanceSteleBlock.CLAIMED) ? 3 : 13)
+                    .sound(SoundType.DEEPSLATE_BRICKS)
+                    .requiresCorrectToolForDrops()));
+
     private ModBlocks() {}
 
     public static void register(IEventBus eventBus) {

@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:fixed_immortal_star_gu",
+  "rank": "rank_5",
+  "path": "space",
+  "category": "movement",
+  "essence_cost": 16.0,
+  "cooldown_ticks": 160,
+  "feed_item": "minecraft:ender_pearl",
+  "feed_restore": 40.0,
+  "hunger_decay_per_day": 32.0,
+  "action_type": "star_anchor_teleport",
+  "magnitude": 15.0,
+  "consumable": false
+}

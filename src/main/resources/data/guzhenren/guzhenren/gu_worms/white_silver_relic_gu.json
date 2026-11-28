@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:white_silver_relic_gu",
+  "rank": "rank_3",
+  "path": "heaven",
+  "category": "cultivation",
+  "essence_cost": 10.0,
+  "cooldown_ticks": 40,
+  "feed_item": "guzhenren:primeval_stone",
+  "feed_restore": 45.0,
+  "hunger_decay_per_day": 12.0,
+  "action_type": "relic_rank_3",
+  "magnitude": 1.0,
+  "consumable": true
+}

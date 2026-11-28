@@ -289,6 +289,50 @@ public final class KillerMoveEngine {
                 level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.9f, 1.1f);
             }
 
+            // 5. Bạt Sơn Khai Thiên Chưởng (Ngũ Chuyển Lực Đạo)
+            case "mountain_shattering_palm" -> {
+                com.guzhenren.registry.ModEntities.spawnBeastPhantom(level, player, 60);
+                GuActionEngine.unleashStrengthShockwave(player, level, 13.0, power * 1.65f, 2.4);
+                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 300, 3));
+                player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 300, 2));
+                level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, player.getX(), player.getY() + 1.0, player.getZ(), 3, 2.0, 0.8, 2.0, 0.1);
+                level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.3f, 0.65f);
+            }
+
+            // 6. Huyết Hải Thao Thiên Trận (Ngũ Chuyển Huyết Đạo)
+            case "crimson_blood_sea_domain" -> {
+                aperture.addDemonicScore(8);
+                AABB zone = player.getBoundingBox().inflate(14.0);
+                float healPool = 0.0f;
+                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, zone, t -> t != player && t.isAlive() && !t.isAlliedTo(player))) {
+                    if (e.hurt(level.damageSources().indirectMagic(player, player), power * 1.55f)) {
+                        e.addEffect(new MobEffectInstance(MobEffects.WITHER, 180, 2));
+                        healPool += 3.5f;
+                    }
+                }
+                if (healPool > 0.0f) {
+                    player.heal(Math.min(20.0f, healPool));
+                }
+                level.sendParticles(ParticleTypes.CRIMSON_SPORE, player.getX(), player.getY() + 1.2, player.getZ(), 140, 5.5, 1.5, 5.5, 0.25);
+                level.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.9f, 1.15f);
+            }
+
+            // 7. Băng Hỏa Cửu Trọng Thiên (Ngũ Chuyển Băng - Viêm - Hộ Thể)
+            case "absolute_frost_inferno" -> {
+                AABB area = player.getBoundingBox().inflate(12.0);
+                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, area, t -> t != player && t.isAlive() && !t.isAlliedTo(player))) {
+                    e.hurt(level.damageSources().indirectMagic(player, player), power * 1.6f);
+                    e.igniteForSeconds(10);
+                    e.setTicksFrozen(360);
+                    e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 220, 4));
+                }
+                player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 300, 2));
+                player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 300, 0));
+                level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 1.2, player.getZ(), 75, 4.5, 1.2, 4.5, 0.16);
+                level.sendParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getY() + 1.2, player.getZ(), 75, 4.5, 1.2, 4.5, 0.16);
+                level.playSound(null, player.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 1.0f, 0.9f);
+            }
+
             default -> GuActionEngine.executeAction(player, level, aperture, ItemStack.EMPTY, "moon_blade", power, def.path());
         }
     }

@@ -5,7 +5,6 @@ import com.guzhenren.client.hud.ApertureHudOverlay;
 import com.guzhenren.client.render.BeastPhantomFallbackRenderer;
 import com.guzhenren.client.screen.ApertureContainerScreen;
 import com.guzhenren.client.screen.RadialSkillMenuScreen;
-import com.guzhenren.client.screen.RenZuTomeScreen;
 import com.guzhenren.compat.geckolib.GeckoClientCompat;
 import com.guzhenren.network.ApertureActionPayload;
 import com.guzhenren.registry.ModAttachments;
@@ -17,14 +16,13 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Optional;
 
 /**
- * Đăng ký Màn hình Container Không Khiếu, HUD Góc Trái Trên, Bánh Xe Pháp Trận, Sách Cổ & GeckoLib 3D Renderer.
+ * Đăng ký Màn hình Container Không Khiếu, HUD Góc Trái Trên, Bánh Xe Pháp Trận & Renderer thực thể.
  */
 public final class GuZhenRenClientEvents {
     private GuZhenRenClientEvents() {}
@@ -32,13 +30,6 @@ public final class GuZhenRenClientEvents {
     @EventBusSubscriber(modid = GuZhenRenMod.MOD_ID, value = Dist.CLIENT)
     public static final class ModBusEvents {
         private ModBusEvents() {}
-
-        @SubscribeEvent
-        public static void onClientSetup(FMLClientSetupEvent event) {
-            event.enqueueWork(() -> ClientBookBridge.setOpenBookAction(
-                    () -> Minecraft.getInstance().setScreen(new RenZuTomeScreen())
-            ));
-        }
 
         @SubscribeEvent
         public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
@@ -52,6 +43,8 @@ public final class GuZhenRenClientEvents {
             } else {
                 event.registerEntityRenderer(ModEntities.BEAST_PHANTOM.get(), BeastPhantomFallbackRenderer::new);
             }
+            event.registerEntityRenderer(ModEntities.WILD_GU.get(), com.guzhenren.client.render.WildGuRenderer::new);
+            event.registerEntityRenderer(ModEntities.CARAVAN_MERCHANT.get(), com.guzhenren.client.render.CaravanMerchantRenderer::new);
         }
 
         @SubscribeEvent

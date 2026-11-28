@@ -114,6 +114,56 @@ public final class GuZhenRenCommands {
                                     ctx.getSource().sendSuccess(() -> Component.translatable("message.guzhenren.all_recipes_unlocked"), true);
                                     return 1;
                                 }))
+                        .then(Commands.literal("spawn_wild_gu")
+                                .requires(src -> src.hasPermission(2))
+                                .executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    var level = player.serverLevel();
+                                    var wild = com.guzhenren.registry.ModEntities.WILD_GU.get().create(level);
+                                    if (wild != null) {
+                                        var pos = player.position().add(player.getLookAngle().scale(3.0));
+                                        wild.moveTo(pos.x, pos.y + 1.2, pos.z, 0f, 0f);
+                                        wild.rollRandomWildGu();
+                                        level.addFreshEntity(wild);
+                                        ctx.getSource().sendSuccess(() -> Component.translatable("message.guzhenren.wild_gu_spotted", wild.getGuStack().getHoverName()), true);
+                                    }
+                                    return 1;
+                                }))
+                        .then(Commands.literal("spawn_beast_king")
+                                .requires(src -> src.hasPermission(2))
+                                .then(Commands.argument("tier", IntegerArgumentType.integer(1, 3)).executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    int tier = IntegerArgumentType.getInteger(ctx, "tier");
+                                    var level = player.serverLevel();
+                                    net.minecraft.world.entity.Mob mob = switch (tier) {
+                                        case 1 -> net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+                                        case 2 -> net.minecraft.world.entity.EntityType.VINDICATOR.create(level);
+                                        default -> net.minecraft.world.entity.EntityType.RAVAGER.create(level);
+                                    };
+                                    if (mob != null) {
+                                        var pos = player.position().add(player.getLookAngle().scale(6.0));
+                                        mob.moveTo(pos.x, pos.y, pos.z, 0f, 0f);
+                                        com.guzhenren.event.WorldEcologyHandler.promoteToBeastKing(mob, tier);
+                                        level.addFreshEntity(mob);
+                                        final Component kingName = mob.getDisplayName();
+                                        ctx.getSource().sendSuccess(() -> Component.literal("Đã triệu hồi ").append(kingName), true);
+                                    }
+                                    return 1;
+                                })))
+                        .then(Commands.literal("spawn_merchant")
+                                .requires(src -> src.hasPermission(2))
+                                .executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    var level = player.serverLevel();
+                                    var merchant = com.guzhenren.registry.ModEntities.CARAVAN_MERCHANT.get().create(level);
+                                    if (merchant != null) {
+                                        var pos = player.position().add(player.getLookAngle().scale(3.0));
+                                        merchant.moveTo(pos.x, pos.y, pos.z, 0f, 0f);
+                                        level.addFreshEntity(merchant);
+                                        ctx.getSource().sendSuccess(() -> Component.translatable("message.guzhenren.caravan_arrived"), true);
+                                    }
+                                    return 1;
+                                }))
         );
     }
 }

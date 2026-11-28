@@ -1,0 +1,16 @@
+{
+  "id": "guzhenren:mountain_shattering_palm",
+  "translation_key": "killermove.guzhenren.mountain_shattering_palm",
+  "path": "strength",
+  "min_rank": "rank_5",
+  "core_gu": "guzhenren:pulling_mountain_gu",
+  "support_gus": [
+    "guzhenren:all_out_effort_gu",
+    "guzhenren:bitter_strength_gu"
+  ],
+  "essence_cost": 46.0,
+  "cooldown_ticks": 180,
+  "backlash_damage": 10.0,
+  "effect_type": "mountain_shattering_palm",
+  "base_power": 42.0
+}

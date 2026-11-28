@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_fixed_immortal_star",
+  "result_gu": "guzhenren:fixed_immortal_star_gu",
+  "primary_gu": "guzhenren:flower_cloth_bag_gu",
+  "secondary_ingredients": [
+    "minecraft:ender_pearl",
+    "minecraft:ender_pearl",
+    "minecraft:amethyst_shard"
+  ],
+  "min_rank": "rank_4",
+  "essence_cost": 68.0,
+  "base_success_chance": 0.4,
+  "backlash_damage": 10.0,
+  "requires_unlock": true
+}

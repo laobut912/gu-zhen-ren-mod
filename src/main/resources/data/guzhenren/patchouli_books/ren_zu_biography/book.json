@@ -1,8 +1,0 @@
-{
-  "name": "item.guzhenren.ren_zu_book",
-  "landing_text": "patchouli.guzhenren.landing",
-  "version": 1,
-  "creative_tab": "guzhenren:gu_zhen_ren_tab",
-  "use_resource_pack": true,
-  "model": "patchouli:book_brown"
-}

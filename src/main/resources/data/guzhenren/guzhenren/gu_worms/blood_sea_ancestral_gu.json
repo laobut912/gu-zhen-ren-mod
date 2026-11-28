@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:blood_sea_ancestral_gu",
+  "rank": "rank_5",
+  "path": "blood",
+  "category": "attack",
+  "essence_cost": 18.0,
+  "cooldown_ticks": 130,
+  "feed_item": "guzhenren:blood_essence",
+  "feed_restore": 38.0,
+  "hunger_decay_per_day": 42.0,
+  "action_type": "blood_sea_vortex",
+  "magnitude": 28.0,
+  "consumable": false
+}

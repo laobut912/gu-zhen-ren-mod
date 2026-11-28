@@ -22,6 +22,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SPIRIT_SPRING_ITEM = ITEMS.registerSimpleBlockItem("spirit_spring", ModBlocks.SPIRIT_SPRING);
     public static final DeferredItem<BlockItem> REFINEMENT_CAULDRON_ITEM = ITEMS.registerSimpleBlockItem("refinement_cauldron", ModBlocks.REFINEMENT_CAULDRON);
     public static final DeferredItem<BlockItem> MOON_ORCHID_ITEM = ITEMS.registerSimpleBlockItem("moon_orchid", ModBlocks.MOON_ORCHID);
+    public static final DeferredItem<BlockItem> INHERITANCE_STELE_ITEM = ITEMS.registerSimpleBlockItem("inheritance_stele", ModBlocks.INHERITANCE_STELE);
 
     // ==================== TÀI NGUYÊN & CỔ TÀI (GU MATERIALS) ====================
     public static final DeferredItem<Item> PRIMEVAL_STONE = ITEMS.register("primeval_stone",
@@ -136,10 +137,7 @@ public final class ModItems {
             CultivationRank.RANK_1, GuPath.ENSLAVEMENT, GuCategory.CULTIVATION, "enslave_wolf",
             rl("minecraft", "bone"), Rarity.UNCOMMON);
 
-    // ==================== KỲ THƯ & BẢO CỔ PHỤ KIỆN (CURIOS / PATCHOULI) ====================
-    public static final DeferredItem<Item> REN_ZU_BOOK = ITEMS.register("ren_zu_book",
-            () -> new com.guzhenren.content.item.RenZuBookItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
-
+    // ==================== BẢO CỔ PHỤ KIỆN (CURIOS) ====================
     public static final DeferredItem<GuWormItem> FLOWER_CLOTH_BAG_GU = registerGu("flower_cloth_bag_gu",
             CultivationRank.RANK_1, GuPath.SPACE, GuCategory.CULTIVATION, "flower_bag_blessing",
             rl("minecraft", "sweet_berries"), Rarity.UNCOMMON);
@@ -147,6 +145,66 @@ public final class ModItems {
     public static final DeferredItem<GuWormItem> HEAVENLY_ESSENCE_TREASURE_LOTUS = registerGu("heavenly_essence_treasure_lotus",
             CultivationRank.RANK_3, GuPath.HEAVEN, GuCategory.CULTIVATION, "treasure_lotus_bloom",
             rl("guzhenren", "primeval_stone"), Rarity.EPIC);
+
+    // ==================== GIAI ĐOẠN 2B: XÁ LỢI & CỔ TRÙNG TAM -> NGŨ CHUYỂN ĐỈNH PHONG ====================
+    public static final DeferredItem<GuWormItem> WHITE_SILVER_RELIC_GU = registerGu("white_silver_relic_gu",
+            CultivationRank.RANK_3, GuPath.HEAVEN, GuCategory.CULTIVATION, "relic_rank_3",
+            rl("guzhenren", "primeval_stone"), Rarity.RARE);
+
+    public static final DeferredItem<GuWormItem> YELLOW_GOLD_RELIC_GU = registerGu("yellow_gold_relic_gu",
+            CultivationRank.RANK_4, GuPath.HEAVEN, GuCategory.CULTIVATION, "relic_rank_4",
+            rl("guzhenren", "primeval_stone"), Rarity.EPIC);
+
+    public static final DeferredItem<GuWormItem> PURPLE_CRYSTAL_RELIC_GU = registerGu("purple_crystal_relic_gu",
+            CultivationRank.RANK_5, GuPath.HEAVEN, GuCategory.CULTIVATION, "relic_rank_5",
+            rl("guzhenren", "primeval_stone"), Rarity.EPIC);
+
+    // Lực Đạo Tứ - Ngũ Chuyển
+    public static final DeferredItem<GuWormItem> BITTER_STRENGTH_GU = registerGu("bitter_strength_gu",
+            CultivationRank.RANK_4, GuPath.STRENGTH, GuCategory.ATTACK, "bitter_strength_burst",
+            rl("guzhenren", "beast_tendon"), Rarity.RARE);
+
+    public static final DeferredItem<GuWormItem> SELF_RELIANCE_GU = registerGu("self_reliance_gu",
+            CultivationRank.RANK_4, GuPath.STRENGTH, GuCategory.HEALING, "self_reliance_heal",
+            rl("guzhenren", "beast_tendon"), Rarity.RARE);
+
+    public static final DeferredItem<GuWormItem> PULLING_MOUNTAIN_GU = registerGu("pulling_mountain_gu",
+            CultivationRank.RANK_5, GuPath.STRENGTH, GuCategory.ATTACK, "pulling_mountain_crush",
+            rl("guzhenren", "beast_tendon"), Rarity.EPIC);
+
+    // Huyết Đạo Tứ - Ngũ Chuyển
+    public static final DeferredItem<GuWormItem> BLOOD_QI_GU = registerGu("blood_qi_gu",
+            CultivationRank.RANK_4, GuPath.BLOOD, GuCategory.ATTACK, "blood_qi_nova",
+            rl("guzhenren", "blood_essence"), Rarity.RARE);
+
+    public static final DeferredItem<GuWormItem> BLOOD_MOON_GU = registerGu("blood_moon_gu",
+            CultivationRank.RANK_4, GuPath.BLOOD, GuCategory.ATTACK, "blood_moon_crescent",
+            rl("guzhenren", "blood_essence"), Rarity.RARE);
+
+    public static final DeferredItem<GuWormItem> BLOOD_SEA_ANCESTRAL_GU = registerGu("blood_sea_ancestral_gu",
+            CultivationRank.RANK_5, GuPath.BLOOD, GuCategory.ATTACK, "blood_sea_vortex",
+            rl("guzhenren", "blood_essence"), Rarity.EPIC);
+
+    // Nguyệt / Phòng Ngự / Không Gian / Viêm / Băng Tứ - Ngũ Chuyển
+    public static final DeferredItem<GuWormItem> CRIMSON_MOON_GU = registerGu("crimson_moon_gu",
+            CultivationRank.RANK_4, GuPath.MOON, GuCategory.ATTACK, "crimson_moon_fan",
+            rl("guzhenren", "moon_orchid_petal"), Rarity.RARE);
+
+    public static final DeferredItem<GuWormItem> GOLDEN_BELL_SHIELD_GU = registerGu("golden_bell_shield_gu",
+            CultivationRank.RANK_4, GuPath.EARTH, GuCategory.DEFENSE, "golden_bell_barrier",
+            rl("minecraft", "gold_ingot"), Rarity.RARE);
+
+    public static final DeferredItem<GuWormItem> FIXED_IMMORTAL_STAR_GU = registerGu("fixed_immortal_star_gu",
+            CultivationRank.RANK_5, GuPath.SPACE, GuCategory.MOVEMENT, "star_anchor_teleport",
+            rl("minecraft", "ender_pearl"), Rarity.EPIC);
+
+    public static final DeferredItem<GuWormItem> DRAGON_FIRE_GU = registerGu("dragon_fire_gu",
+            CultivationRank.RANK_4, GuPath.FIRE, GuCategory.ATTACK, "dragon_fire_breath",
+            rl("minecraft", "blaze_powder"), Rarity.RARE);
+
+    public static final DeferredItem<GuWormItem> BLIZZARD_CORE_GU = registerGu("blizzard_core_gu",
+            CultivationRank.RANK_5, GuPath.ICE, GuCategory.ATTACK, "blizzard_cataclysm",
+            rl("minecraft", "blue_ice"), Rarity.EPIC);
 
     private ModItems() {}
 

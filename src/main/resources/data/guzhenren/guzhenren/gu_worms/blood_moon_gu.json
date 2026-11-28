@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:blood_moon_gu",
+  "rank": "rank_4",
+  "path": "blood",
+  "category": "attack",
+  "essence_cost": 14.0,
+  "cooldown_ticks": 65,
+  "feed_item": "guzhenren:blood_essence",
+  "feed_restore": 42.0,
+  "hunger_decay_per_day": 30.0,
+  "action_type": "blood_moon_crescent",
+  "magnitude": 21.0,
+  "consumable": false
+}
