@@ -406,6 +406,15 @@ public class ApertureData implements INBTSerializable<CompoundTag> {
         }
     }
 
+    public void removeKillerMove(int index) {
+        if (index >= 0 && index < killerMoves.size()) {
+            killerMoves.remove(index);
+            if (selectedKillerMoveIndex >= killerMoves.size()) {
+                selectedKillerMoveIndex = Math.max(0, killerMoves.size() - 1);
+            }
+        }
+    }
+
     // ==================== LƯU TRỮ NBT ====================
 
     @Override

@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.Optional;
 
 /**
- * Gói tin gửi thao tác từ Client lên Server (thôi động Cổ, ôn dưỡng Khiếu Bích, nuôi Cổ, hợp luyện, lắp Sát Chiêu).
+ * Gói tin gửi thao tác từ Client lên Server (mở Container Không Khiếu, thôi động Cổ, ôn dưỡng Khiếu Bích, nuôi Cổ, hợp luyện, Sát Chiêu).
  */
 public record ApertureActionPayload(
         int actionId,
@@ -29,6 +29,9 @@ public record ApertureActionPayload(
     public static final int ACTION_EXECUTE_REFINEMENT = 9;
     public static final int ACTION_ASSEMBLE_KILLER_MOVE = 10;
     public static final int ACTION_STORE_FEED_POUCH = 11;
+    public static final int ACTION_OPEN_APERTURE_MENU = 12;
+    public static final int ACTION_SELECT_KILLER_MOVE = 13;
+    public static final int ACTION_DELETE_KILLER_MOVE = 14;
 
     public static final Type<ApertureActionPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(GuZhenRenMod.MOD_ID, "aperture_action"));

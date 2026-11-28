@@ -174,4 +174,45 @@ public class GuZhenRenGameTests {
 
         helper.succeed();
     }
+
+    @GameTest(template = "empty_5x5")
+    public static void apertureContainerMenuDragDropAndVitalLock(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ApertureData ap = ModAttachments.getAperture(player);
+        ap.awakenWithGrade(AptitudeGrade.GRADE_B, helper.getLevel().random);
+
+        // Đặt Nguyệt Quang Cổ vào ô Hotbar #0 và Cánh Hoa Lan Trăng vào ô Hotbar #1
+        player.getInventory().setItem(0, new ItemStack(ModItems.MOONLIGHT_GU.get()));
+        player.getInventory().setItem(1, new ItemStack(ModItems.MOON_ORCHID_PETAL.get(), 6));
+
+        com.guzhenren.menu.ApertureMenu menu = new com.guzhenren.menu.ApertureMenu(1, player.getInventory(), 0);
+
+        // Hotbar #0 nằm ở slot index 41 (8 Gu + 6 Feed + 27 MainInv = 41)
+        menu.quickMoveStack(player, 41);
+        if (!ap.getStoredGu().get(0).is(ModItems.MOONLIGHT_GU.get())) {
+            throw new GameTestAssertException("Shift-click GuWormItem did not move into Aperture Slot 0");
+        }
+        if (ap.findVitalGuSlot().isEmpty()) {
+            throw new GameTestAssertException("First refined Gu moved into Aperture should auto-bind as Vital Gu");
+        }
+
+        // Bản Mệnh Cổ phải được khóa không cho nhấc nhầm ra ngoài
+        if (!menu.quickMoveStack(player, 0).isEmpty()) {
+            throw new GameTestAssertException("Vital Gu should be locked from accidental quickMove removal");
+        }
+
+        // Hotbar #1 (index 42) chứa Cánh Hoa Lan Trăng -> Shift-Click phải bay thẳng vào Túi Nuôi Tự Động (slot 8)
+        menu.quickMoveStack(player, 42);
+        if (ap.getFeedPouch().get(0).getCount() != 6) {
+            throw new GameTestAssertException("Shift-click food item did not move into Auto-Feed Pouch");
+        }
+
+        // Chuyển sang Tab 1 (Hợp Luyện Cổ) -> Các slot Không Khiếu phải ẩn isActive() == false để không chắn chuột
+        menu.clickMenuButton(player, 1);
+        if (menu.getActiveTab() != 1 || menu.getSlot(0).isActive()) {
+            throw new GameTestAssertException("Switching ApertureMenu to Tab 1 did not deactivate Tab 0 slots");
+        }
+
+        helper.succeed();
+    }
 }

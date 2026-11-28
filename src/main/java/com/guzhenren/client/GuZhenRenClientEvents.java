@@ -2,23 +2,26 @@ package com.guzhenren.client;
 
 import com.guzhenren.GuZhenRenMod;
 import com.guzhenren.client.hud.ApertureHudOverlay;
-import com.guzhenren.client.screen.ApertureScreen;
+import com.guzhenren.client.screen.ApertureContainerScreen;
+import com.guzhenren.client.screen.RadialSkillMenuScreen;
 import com.guzhenren.network.ApertureActionPayload;
+import com.guzhenren.registry.ModAttachments;
+import com.guzhenren.registry.ModMenus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Optional;
 
 /**
- * Đăng ký HUD, Phím tắt và sự kiện bàn phím phía Client (chỉ chạy trên Dist.CLIENT).
+ * Đăng ký Màn hình Container Không Khiếu, HUD Quả Cầu, Bánh Xe Pháp Trận và Phím tắt trên Dist.CLIENT.
  */
 public final class GuZhenRenClientEvents {
     private GuZhenRenClientEvents() {}
@@ -28,10 +31,8 @@ public final class GuZhenRenClientEvents {
         private ModBusEvents() {}
 
         @SubscribeEvent
-        public static void onClientSetup(FMLClientSetupEvent event) {
-            event.enqueueWork(() -> ClientScreenHelper.setOpenRefinementCallback(
-                    () -> Minecraft.getInstance().setScreen(new ApertureScreen(1))
-            ));
+        public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
+            event.register(ModMenus.APERTURE_MENU.get(), ApertureContainerScreen::new);
         }
 
         @SubscribeEvent
@@ -65,7 +66,8 @@ public final class GuZhenRenClientEvents {
             if (mc.player == null || mc.screen != null) return;
 
             while (ModKeyBindings.OPEN_APERTURE.consumeClick()) {
-                mc.setScreen(new ApertureScreen(0));
+                PacketDistributor.sendToServer(new ApertureActionPayload(
+                        ApertureActionPayload.ACTION_OPEN_APERTURE_MENU, 0, 0, Optional.empty()));
             }
             while (ModKeyBindings.CULTIVATE_WALL.consumeClick()) {
                 PacketDistributor.sendToServer(new ApertureActionPayload(
@@ -76,8 +78,9 @@ public final class GuZhenRenClientEvents {
                         ApertureActionPayload.ACTION_CAST_KILLER_MOVE, 0, 0, Optional.empty()));
             }
             while (ModKeyBindings.CYCLE_KILLER_MOVE.consumeClick()) {
-                PacketDistributor.sendToServer(new ApertureActionPayload(
-                        ApertureActionPayload.ACTION_CYCLE_KILLER_MOVE, 0, 0, Optional.empty()));
+                if (ModAttachments.getAperture(mc.player).isAwakened()) {
+                    mc.setScreen(new RadialSkillMenuScreen());
+                }
             }
             while (ModKeyBindings.CAST_GU_1.consumeClick()) {
                 sendCastGu(0);

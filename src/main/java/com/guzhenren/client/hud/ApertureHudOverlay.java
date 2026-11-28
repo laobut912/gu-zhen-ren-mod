@@ -1,6 +1,7 @@
 package com.guzhenren.client.hud;
 
 import com.guzhenren.attachment.ApertureData;
+import com.guzhenren.client.render.EssenceVisualPalette;
 import com.guzhenren.component.GuInstanceData;
 import com.guzhenren.data.AssembledKillerMove;
 import com.guzhenren.registry.ModAttachments;
@@ -14,7 +15,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Giao diện HUD hiển thị Chân Nguyên Hải, Cảnh Giới, Ôn Dưỡng Khiếu Bích, Cổ Trùng ký sinh và Sát Chiêu.
+ * HUD Chiến Đấu Cổ Phong:
+ * - Quả cầu Không Khiếu thu nhỏ (mực sóng Chân Nguyên 20 sắc thái + 4 Màng Khiếu Bích + vòng cung Đột Phá)
+ * - Thanh 4 Ô Cổ Trùng Nhanh (Z, X, C, V) + Lệnh Bài Sát Chiêu [R] / Luân Bàn [B] nằm gọn góc dưới bên trái cạnh Hotbar.
  */
 public final class ApertureHudOverlay {
     private static final String[] SLOT_KEYS = {"Z", "X", "C", "V"};
@@ -34,84 +37,99 @@ public final class ApertureHudOverlay {
         }
 
         Font font = mc.font;
-        int x = 8;
-        int y = 8;
-        int panelWidth = 148;
-        int panelHeight = ap.getApertureStress() > 15.0f ? 62 : 52;
+        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
+        float animSeconds = (player.tickCount + partialTick) / 20.0f;
 
-        // Nền bán trong suốt Không Khiếu HUD
-        graphics.fill(x - 4, y - 4, x + panelWidth, y + panelHeight, 0x9010141C);
-        graphics.renderOutline(x - 4, y - 4, panelWidth + 4, panelHeight + 4, 0xFF3A4A5E);
+        int screenH = graphics.guiHeight();
+        int orbCx = 27;
+        int orbCy = screenH - 27;
+        int orbRadius = 20;
 
-        // Dòng 1: Cảnh giới + Tư chất
-        Component stageTitle = Component.translatable(ap.getRank().getTranslationKey())
-                .append(" ")
-                .append(Component.translatable(ap.getSubStage().getTranslationKey()));
-        int rankColor = 0xFF000000 | ap.getRank().getEssenceColor();
-        graphics.drawString(font, stageTitle, x, y, rankColor, true);
+        // 1. Nền lót bán trong suốt đỡ cụm Không Khiếu Orb + Thanh Kỹ Năng
+        graphics.fill(4, screenH - 52, 152, screenH - 3, 0x880B1119);
+        graphics.renderOutline(4, screenH - 52, 148, 49, 0xAA6E5A32);
 
-        // Dòng 2: Thanh Chân Nguyên Hải
-        int barY = y + 12;
-        int barWidth = 140;
-        float maxEss = Math.max(1.0f, ap.getMaxEssence());
-        float essRatio = Math.clamp(ap.getCurrentEssence() / maxEss, 0.0f, 1.0f);
-        graphics.fill(x, barY, x + barWidth, barY + 9, 0xFF1E242B);
-        graphics.fill(x, barY, x + Math.round(barWidth * essRatio), barY + 9, rankColor);
-        String essText = String.format("%.0f / %.0f (%d%%)", ap.getCurrentEssence(), maxEss, ap.getAptitudePercent());
-        graphics.drawString(font, essText, x + 4, barY + 1, 0xFFFFFFFF, true);
+        // 2. Quả Cầu Không Khiếu Sống Động thu nhỏ
+        EssenceVisualPalette.renderApertureSphere(graphics, orbCx, orbCy, orbRadius, ap, animSeconds);
 
-        // Dòng 3: Thanh Ôn Dưỡng Khiếu Bích
-        int wallY = barY + 12;
-        float wallRatio = Math.clamp(ap.getWallProgress() / 100.0f, 0.0f, 1.0f);
-        graphics.fill(x, wallY, x + barWidth, wallY + 5, 0xFF1E242B);
-        int wallColor = wallRatio >= 0.999f ? 0xFFFFD700 : 0xFF5dade2;
-        graphics.fill(x, wallY, x + Math.round(barWidth * wallRatio), wallY + 5, wallColor);
+        // Con số Chân Nguyên chính giữa Quả Cầu
+        String essNum = String.format("%.0f", ap.getCurrentEssence());
+        graphics.drawCenteredString(font, essNum, orbCx, orbCy - 4, 0xFFFFFFFF);
 
-        String hintText = wallRatio >= 0.999f
-                ? Component.translatable("hud.guzhenren.ready_breakthrough").getString()
-                : String.format("Khiếu Bích: %.0f%% [G]", ap.getWallProgress());
-        graphics.drawString(font, hintText, x, wallY + 7, wallRatio >= 0.999f ? 0xFFFFD700 : 0xFFBDC3C7, false);
-
-        // Cảnh báo Áp lực Không Khiếu nếu cao
-        if (ap.getApertureStress() > 15.0f) {
-            String stressText = String.format("Áp lực Khiếu: %.0f%%", ap.getApertureStress());
-            graphics.drawString(font, stressText, x, wallY + 17, 0xFFE74C3C, true);
+        // Nếu Khiếu Bích đạt 100%, hiện chữ "ĐỘT!" nhấp nháy dưới đáy cầu
+        if (ap.getWallProgress() >= 99.9f) {
+            drawMiniText(graphics, font, "★[G] ĐỘT PHÁ", 7, screenH - 12, 0.72f, 0xFFFFD700);
+        } else {
+            drawMiniText(graphics, font, String.format("%d%%", ap.getAptitudePercent()), orbCx - 7, orbCy + 7, 0.7f, 0xFFE5E8E8);
         }
 
-        // Thanh 4 Ô Cổ Trùng Kích Hoạt Nhanh (Z, X, C, V)
-        int slotStartY = y + panelHeight + 4;
-        for (int i = 0; i < 4; i++) {
-            int sx = x + i * 24;
-            graphics.fill(sx, slotStartY, sx + 20, slotStartY + 20, 0xAA161B24);
-            graphics.renderOutline(sx, slotStartY, 20, 20, 0xFF4B6584);
+        // 3. Dòng Tu Vi & Cảnh Giới phía trên 4 ô Cổ
+        int rightX = 53;
+        var vis = EssenceVisualPalette.getEssenceVisual(ap.getRank(), ap.getEffectiveSubStage());
+        String stageTitle = Component.translatable(ap.getRank().getTranslationKey()).getString()
+                + " • " + Component.translatable(ap.getSubStage().getTranslationKey()).getString();
+        drawMiniText(graphics, font, stageTitle, rightX, screenH - 49, 0.78f, vis.crestColor());
 
-            ItemStack guStack = ap.getStoredGu().get(i);
-            if (!guStack.isEmpty()) {
-                graphics.renderItem(guStack, sx + 2, slotStartY + 2);
-                GuInstanceData inst = guStack.getOrDefault(ModDataComponents.GU_INSTANCE, GuInstanceData.DEFAULT_TAMED);
-                if (inst.vitalGu()) {
-                    graphics.drawString(font, "★", sx + 13, slotStartY + 1, 0xFFFFD700, true);
-                }
-                if (inst.isWeakened()) {
-                    graphics.fill(sx + 1, slotStartY + 1, sx + 19, slotStartY + 19, 0x55E74C3C);
-                }
-                float cd = player.getCooldowns().getCooldownPercent(guStack.getItem(), deltaTracker.getGameTimeDeltaPartialTick(true));
-                if (cd > 0.0f) {
-                    int cdH = Math.round(18 * cd);
-                    graphics.fill(sx + 1, slotStartY + 19 - cdH, sx + 19, slotStartY + 19, 0x88FFFFFF);
-                }
-            }
-            graphics.drawString(font, SLOT_KEYS[i], sx + 2, slotStartY + 12, 0xFFD0D3D4, true);
-        }
-
-        // Hiển thị Sát Chiêu đang trang bị [R]
+        // Dòng Lệnh Bài Sát Chiêu [R] / Bánh Xe Pháp Trận [B]
+        String kmLine;
+        int kmColor;
         if (!ap.getKillerMoves().isEmpty()) {
             int kmIdx = Math.clamp(ap.getSelectedKillerMoveIndex(), 0, ap.getKillerMoves().size() - 1);
             AssembledKillerMove move = ap.getKillerMoves().get(kmIdx);
             String kmName = move.matchedRecipeId() != null
                     ? Component.translatable(move.displayName()).getString()
                     : move.displayName();
-            graphics.drawString(font, "[R] " + kmName, x, slotStartY + 24, 0xFFF1C40F, true);
+            kmLine = "[R] " + kmName;
+            kmColor = 0xFFFFE082;
+        } else {
+            kmLine = "[B] Pháp Trận • [K] Khiếu";
+            kmColor = 0xFF95A5A6;
         }
+        drawMiniText(graphics, font, kmLine, rightX, screenH - 39, 0.75f, kmColor);
+
+        // 4. Thanh 4 Ô Cổ Trùng Nhanh (Z, X, C, V) mạ đồng cổ
+        int slotY = screenH - 27;
+        for (int i = 0; i < 4; i++) {
+            int sx = rightX + i * 23;
+            ItemStack guStack = ap.getStoredGu().get(i);
+            boolean isVital = !guStack.isEmpty()
+                    && guStack.getOrDefault(ModDataComponents.GU_INSTANCE, GuInstanceData.DEFAULT_TAMED).vitalGu();
+
+            graphics.fill(sx, slotY, sx + 20, slotY + 20, 0xCC111923);
+            graphics.renderOutline(sx, slotY, 20, 20, isVital ? 0xFFFFD700 : 0xFF8D733F);
+
+            if (!guStack.isEmpty()) {
+                graphics.renderItem(guStack, sx + 2, slotY + 2);
+                GuInstanceData inst = guStack.getOrDefault(ModDataComponents.GU_INSTANCE, GuInstanceData.DEFAULT_TAMED);
+
+                // Thanh độ no mini dưới đáy ô
+                int barW = Math.round(16 * (inst.hunger() / 100.0f));
+                int hCol = inst.hunger() < 30f ? 0xFFE74C3C : (inst.hunger() < 65f ? 0xFFF1C40F : 0xFF2ECC71);
+                graphics.fill(sx + 2, slotY + 17, sx + 18, slotY + 19, 0xAA000000);
+                graphics.fill(sx + 2, slotY + 17, sx + 2 + barW, slotY + 19, hCol);
+
+                if (isVital) {
+                    drawMiniText(graphics, font, "★", sx + 13, slotY + 1, 0.7f, 0xFFFFD700);
+                }
+
+                // Màn sương hồi chiêu
+                float cd = player.getCooldowns().getCooldownPercent(guStack.getItem(), partialTick);
+                if (cd > 0.0f) {
+                    int cdH = Math.round(18 * cd);
+                    graphics.fill(sx + 1, slotY + 19 - cdH, sx + 19, slotY + 19, 0x88D6EAF8);
+                }
+            }
+
+            // Nhãn phím tắt Z / X / C / V góc trên trái
+            drawMiniText(graphics, font, SLOT_KEYS[i], sx + 2, slotY + 2, 0.68f, 0xFFD5DBDB);
+        }
+    }
+
+    private static void drawMiniText(GuiGraphics graphics, Font font, String text, int x, int y, float scale, int color) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 200.0f);
+        graphics.pose().scale(scale, scale, 1.0f);
+        graphics.drawString(font, text, 0, 0, color, true);
+        graphics.pose().popPose();
     }
 }

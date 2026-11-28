@@ -22,6 +22,7 @@ public class GuZhenRenMod {
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
+        ModMenus.register(modEventBus);
 
         modEventBus.addListener(ModDatapackRegistries::onNewDatapackRegistries);
         modEventBus.addListener(ModNetworking::registerPayloads);

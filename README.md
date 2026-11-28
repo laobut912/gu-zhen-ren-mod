@@ -28,14 +28,14 @@ Mod **Sinh tồn & Tu luyện Sandbox** lấy cảm hứng từ tiểu thuyết 
 
 ---
 
-## Phím tắt mặc định
+## Phím tắt mặc định (v0.2.0-alpha — Đại Tu UI Cổ Phong)
 | Phím | Chức năng |
 | :---: | :--- |
-| **`K`** | Mở Giao diện Không Khiếu (3 Tab: Không Khiếu / Hợp Luyện Cổ / Sát Chiêu) |
+| **`K`** | Mở **Container Nội Thị Không Khiếu** (Kéo-Thả trực tiếp Hành Trang, Quả Cầu Không Khiếu 20 sắc Chân Nguyên, Đỉnh Lô Hợp Luyện & Bát Quái Sát Chiêu) |
 | **`G`** | Ôn Dưỡng Khiếu Bích / Phá Vách Đột Phá |
-| **`Z` `X` `C` `V`** | Kích hoạt nhanh Cổ Trùng ở ô 1 – 4 trong Không Khiếu |
+| **`Z` `X` `C` `V`** | Kích hoạt nhanh Cổ Trùng ở ô 1 – 4 cạnh Hotbar |
 | **`R`** | Thi triển Sát Chiêu đang chọn |
-| **`B`** | Chuyển đổi giữa các Sát Chiêu đã lắp ghép |
+| **Giữ `B`** | Mở **Bánh Xe Pháp Trận Bát Quái (Radial Wheel)** — lia chuột & thả phím để tung nhanh cả **8 ô Cổ Trùng** hoặc **3 Sát Chiêu** |
 
 ## Lệnh hỗ trợ (`/guzhenren`)
 - `/guzhenren status` — Kiểm tra chi tiết Không Khiếu, Chân Nguyên, Áp lực & Đạo Ngân.

@@ -171,6 +171,28 @@ public final class ModNetworking {
                         }
                     }
                 }
+                case ApertureActionPayload.ACTION_OPEN_APERTURE_MENU -> {
+                    com.guzhenren.registry.ModMenus.openApertureMenu(player, payload.primarySlot());
+                    return;
+                }
+
+                case ApertureActionPayload.ACTION_SELECT_KILLER_MOVE -> {
+                    if (!aperture.getKillerMoves().isEmpty()) {
+                        aperture.setSelectedKillerMoveIndex(payload.primarySlot());
+                        var move = aperture.getKillerMoves().get(aperture.getSelectedKillerMoveIndex());
+                        Component name = move.matchedRecipeId() != null
+                                ? Component.translatable(move.displayName())
+                                : Component.literal(move.displayName());
+                        player.displayClientMessage(Component.translatable("message.guzhenren.killermove_selected", name), true);
+                    }
+                }
+
+                case ApertureActionPayload.ACTION_DELETE_KILLER_MOVE -> {
+                    aperture.removeKillerMove(payload.primarySlot());
+                }
+            }
+            if (player.containerMenu != null) {
+                player.containerMenu.broadcastChanges();
             }
             syncAperture(player);
         });
