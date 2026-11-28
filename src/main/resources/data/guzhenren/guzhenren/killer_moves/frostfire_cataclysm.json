@@ -1,0 +1,16 @@
+{
+  "id": "guzhenren:frostfire_cataclysm",
+  "translation_key": "killermove.guzhenren.frostfire_cataclysm",
+  "path": "fire",
+  "min_rank": "rank_1",
+  "core_gu": "guzhenren:fire_seed_gu",
+  "support_gus": [
+    "guzhenren:frost_breath_gu",
+    "guzhenren:gale_wheel_gu"
+  ],
+  "essence_cost": 18.0,
+  "cooldown_ticks": 100,
+  "backlash_damage": 5.0,
+  "effect_type": "frostfire_cataclysm",
+  "base_power": 18.0
+}

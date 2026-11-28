@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:blood_skull_gu",
+  "rank": "rank_3",
+  "path": "blood",
+  "category": "cultivation",
+  "essence_cost": 18.0,
+  "cooldown_ticks": 120,
+  "feed_item": "guzhenren:blood_essence",
+  "feed_restore": 50.0,
+  "hunger_decay_per_day": 30.0,
+  "action_type": "blood_skull_aptitude",
+  "magnitude": 2.0,
+  "consumable": false
+}

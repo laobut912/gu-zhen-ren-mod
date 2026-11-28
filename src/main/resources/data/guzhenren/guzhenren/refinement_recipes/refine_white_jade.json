@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_white_jade",
+  "result_gu": "guzhenren:white_jade_gu",
+  "primary_gu": "guzhenren:white_boar_gu",
+  "secondary_ingredients": [
+    "minecraft:quartz",
+    "minecraft:quartz",
+    "guzhenren:primeval_stone"
+  ],
+  "min_rank": "rank_1",
+  "essence_cost": 25.0,
+  "base_success_chance": 0.68,
+  "backlash_damage": 4.0,
+  "requires_unlock": false
+}

@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:golden_moon_gu",
+  "rank": "rank_3",
+  "path": "moon",
+  "category": "attack",
+  "essence_cost": 14.0,
+  "cooldown_ticks": 50,
+  "feed_item": "minecraft:gold_nugget",
+  "feed_restore": 40.0,
+  "hunger_decay_per_day": 32.0,
+  "action_type": "golden_moon_arc",
+  "magnitude": 17.0,
+  "consumable": false
+}

@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_all_out_effort",
+  "result_gu": "guzhenren:all_out_effort_gu",
+  "primary_gu": "guzhenren:brown_bear_strength_gu",
+  "secondary_ingredients": [
+    "guzhenren:white_boar_gu",
+    "guzhenren:beast_tendon",
+    "guzhenren:beast_tendon"
+  ],
+  "min_rank": "rank_2",
+  "essence_cost": 52.0,
+  "base_success_chance": 0.5,
+  "backlash_damage": 7.0,
+  "requires_unlock": true
+}

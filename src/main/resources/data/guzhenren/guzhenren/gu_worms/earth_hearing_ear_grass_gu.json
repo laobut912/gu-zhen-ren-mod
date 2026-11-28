@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:earth_hearing_ear_grass_gu",
+  "rank": "rank_2",
+  "path": "earth",
+  "category": "recon",
+  "essence_cost": 10.0,
+  "cooldown_ticks": 120,
+  "feed_item": "minecraft:carrot",
+  "feed_restore": 35.0,
+  "hunger_decay_per_day": 20.0,
+  "action_type": "earth_hearing_pulse",
+  "magnitude": 32.0,
+  "consumable": false
+}

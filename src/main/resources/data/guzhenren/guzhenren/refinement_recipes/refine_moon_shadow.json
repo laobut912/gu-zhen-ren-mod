@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_moon_shadow",
+  "result_gu": "guzhenren:moon_shadow_gu",
+  "primary_gu": "guzhenren:moonlight_gu",
+  "secondary_ingredients": [
+    "guzhenren:moon_orchid_petal",
+    "minecraft:feather",
+    "guzhenren:primeval_stone"
+  ],
+  "min_rank": "rank_1",
+  "essence_cost": 20.0,
+  "base_success_chance": 0.7,
+  "backlash_damage": 3.5,
+  "requires_unlock": false
+}

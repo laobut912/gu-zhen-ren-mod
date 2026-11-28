@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:blood_mark_gu",
+  "rank": "rank_1",
+  "path": "blood",
+  "category": "attack",
+  "essence_cost": 5.5,
+  "cooldown_ticks": 24,
+  "feed_item": "guzhenren:blood_essence",
+  "feed_restore": 45.0,
+  "hunger_decay_per_day": 18.0,
+  "action_type": "blood_siphon_bolt",
+  "magnitude": 6.5,
+  "consumable": false
+}

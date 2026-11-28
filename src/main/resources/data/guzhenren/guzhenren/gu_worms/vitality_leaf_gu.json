@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:vitality_leaf_gu",
+  "rank": "rank_1",
+  "path": "wood",
+  "category": "healing",
+  "essence_cost": 8.0,
+  "cooldown_ticks": 70,
+  "feed_item": "minecraft:oak_sapling",
+  "feed_restore": 35.0,
+  "hunger_decay_per_day": 20.0,
+  "action_type": "vitality_heal",
+  "magnitude": 6.0,
+  "consumable": false
+}

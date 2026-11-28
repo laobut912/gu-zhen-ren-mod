@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:white_boar_gu",
+  "rank": "rank_1",
+  "path": "strength",
+  "category": "cultivation",
+  "essence_cost": 15.0,
+  "cooldown_ticks": 60,
+  "feed_item": "minecraft:cooked_porkchop",
+  "feed_restore": 45.0,
+  "hunger_decay_per_day": 25.0,
+  "action_type": "imprint_white_boar",
+  "magnitude": 1.0,
+  "consumable": true
+}

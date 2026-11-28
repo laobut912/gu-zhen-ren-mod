@@ -1,0 +1,16 @@
+{
+  "id": "guzhenren:moon_blade_storm",
+  "translation_key": "killermove.guzhenren.moon_blade_storm",
+  "path": "moon",
+  "min_rank": "rank_2",
+  "core_gu": "guzhenren:whirling_moon_gu",
+  "support_gus": [
+    "guzhenren:moonlight_gu",
+    "guzhenren:moon_shadow_gu"
+  ],
+  "essence_cost": 28.0,
+  "cooldown_ticks": 120,
+  "backlash_damage": 6.0,
+  "effect_type": "moon_blade_storm",
+  "base_power": 22.0
+}

@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:fire_seed_gu",
+  "rank": "rank_1",
+  "path": "fire",
+  "category": "attack",
+  "essence_cost": 6.5,
+  "cooldown_ticks": 28,
+  "feed_item": "minecraft:coal",
+  "feed_restore": 35.0,
+  "hunger_decay_per_day": 22.0,
+  "action_type": "fire_seed_orb",
+  "magnitude": 7.0,
+  "consumable": false
+}

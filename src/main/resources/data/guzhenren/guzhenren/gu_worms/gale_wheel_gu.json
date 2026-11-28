@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:gale_wheel_gu",
+  "rank": "rank_1",
+  "path": "wind",
+  "category": "movement",
+  "essence_cost": 6.0,
+  "cooldown_ticks": 45,
+  "feed_item": "minecraft:feather",
+  "feed_restore": 35.0,
+  "hunger_decay_per_day": 20.0,
+  "action_type": "gale_dash",
+  "magnitude": 1.5,
+  "consumable": false
+}

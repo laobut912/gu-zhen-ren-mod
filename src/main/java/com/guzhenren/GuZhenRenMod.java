@@ -1,0 +1,34 @@
+package com.guzhenren;
+
+import com.guzhenren.network.ModNetworking;
+import com.guzhenren.registry.*;
+import com.mojang.logging.LogUtils;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import org.slf4j.Logger;
+
+@Mod(GuZhenRenMod.MOD_ID)
+public class GuZhenRenMod {
+    public static final String MOD_ID = "guzhenren";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public GuZhenRenMod(IEventBus modEventBus, ModContainer modContainer) {
+        LOGGER.info("Initializing Co Chan Nhan (Gu Zhen Ren) Mod on NeoForge 1.21.1...");
+
+        ModDataComponents.register(modEventBus);
+        ModAttachments.register(modEventBus);
+        ModBlocks.register(modEventBus);
+        ModItems.register(modEventBus);
+        ModCreativeTabs.register(modEventBus);
+
+        modEventBus.addListener(ModDatapackRegistries::onNewDatapackRegistries);
+        modEventBus.addListener(ModNetworking::registerPayloads);
+        modEventBus.addListener(this::onCommonSetup);
+    }
+
+    private void onCommonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(ModGameRules::init);
+    }
+}

@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:frost_breath_gu",
+  "rank": "rank_1",
+  "path": "ice",
+  "category": "attack",
+  "essence_cost": 7.0,
+  "cooldown_ticks": 38,
+  "feed_item": "minecraft:snowball",
+  "feed_restore": 35.0,
+  "hunger_decay_per_day": 22.0,
+  "action_type": "frost_wave",
+  "magnitude": 6.5,
+  "consumable": false
+}

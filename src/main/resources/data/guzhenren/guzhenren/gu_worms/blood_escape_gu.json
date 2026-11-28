@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:blood_escape_gu",
+  "rank": "rank_2",
+  "path": "blood",
+  "category": "movement",
+  "essence_cost": 10.0,
+  "cooldown_ticks": 80,
+  "feed_item": "guzhenren:blood_essence",
+  "feed_restore": 45.0,
+  "hunger_decay_per_day": 20.0,
+  "action_type": "blood_flash_step",
+  "magnitude": 16.0,
+  "consumable": false
+}

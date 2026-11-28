@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_blood_escape",
+  "result_gu": "guzhenren:blood_escape_gu",
+  "primary_gu": "guzhenren:blood_mark_gu",
+  "secondary_ingredients": [
+    "guzhenren:gale_wheel_gu",
+    "guzhenren:blood_essence",
+    "guzhenren:blood_essence"
+  ],
+  "min_rank": "rank_2",
+  "essence_cost": 28.0,
+  "base_success_chance": 0.65,
+  "backlash_damage": 5.0,
+  "requires_unlock": false
+}

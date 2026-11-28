@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_brown_bear",
+  "result_gu": "guzhenren:brown_bear_strength_gu",
+  "primary_gu": "guzhenren:black_boar_gu",
+  "secondary_ingredients": [
+    "guzhenren:beast_tendon",
+    "minecraft:honeycomb",
+    "guzhenren:primeval_stone"
+  ],
+  "min_rank": "rank_1",
+  "essence_cost": 24.0,
+  "base_success_chance": 0.68,
+  "backlash_damage": 4.5,
+  "requires_unlock": false
+}

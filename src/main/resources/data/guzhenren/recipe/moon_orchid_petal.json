@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "guzhenren:moon_orchid"
+    }
+  ],
+  "result": {
+    "id": "guzhenren:moon_orchid_petal",
+    "count": 3
+  }
+}

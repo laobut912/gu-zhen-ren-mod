@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:hope_gu",
+  "rank": "rank_1",
+  "path": "heaven",
+  "category": "cultivation",
+  "essence_cost": 0.0,
+  "cooldown_ticks": 20,
+  "feed_item": "guzhenren:primeval_stone",
+  "feed_restore": 50.0,
+  "hunger_decay_per_day": 5.0,
+  "action_type": "awaken_hope",
+  "magnitude": 1.0,
+  "consumable": true
+}

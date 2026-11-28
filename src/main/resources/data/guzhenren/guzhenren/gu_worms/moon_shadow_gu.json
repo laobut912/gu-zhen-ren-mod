@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:moon_shadow_gu",
+  "rank": "rank_2",
+  "path": "moon",
+  "category": "movement",
+  "essence_cost": 12.0,
+  "cooldown_ticks": 180,
+  "feed_item": "guzhenren:moon_orchid_petal",
+  "feed_restore": 35.0,
+  "hunger_decay_per_day": 22.0,
+  "action_type": "moon_shadow_veil",
+  "magnitude": 1.0,
+  "consumable": false
+}

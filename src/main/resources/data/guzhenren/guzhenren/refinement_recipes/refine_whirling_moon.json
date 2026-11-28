@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_whirling_moon",
+  "result_gu": "guzhenren:whirling_moon_gu",
+  "primary_gu": "guzhenren:moonlight_gu",
+  "secondary_ingredients": [
+    "guzhenren:moon_orchid_petal",
+    "guzhenren:moon_orchid_petal",
+    "guzhenren:primeval_stone"
+  ],
+  "min_rank": "rank_1",
+  "essence_cost": 22.0,
+  "base_success_chance": 0.72,
+  "backlash_damage": 4.0,
+  "requires_unlock": false
+}

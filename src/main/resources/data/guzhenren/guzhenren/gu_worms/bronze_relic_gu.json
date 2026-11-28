@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:bronze_relic_gu",
+  "rank": "rank_1",
+  "path": "heaven",
+  "category": "cultivation",
+  "essence_cost": 5.0,
+  "cooldown_ticks": 40,
+  "feed_item": "guzhenren:primeval_stone",
+  "feed_restore": 50.0,
+  "hunger_decay_per_day": 8.0,
+  "action_type": "relic_rank_1",
+  "magnitude": 1.0,
+  "consumable": true
+}

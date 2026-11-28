@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:brown_bear_strength_gu",
+  "rank": "rank_2",
+  "path": "strength",
+  "category": "attack",
+  "essence_cost": 12.0,
+  "cooldown_ticks": 70,
+  "feed_item": "minecraft:honeycomb",
+  "feed_restore": 40.0,
+  "hunger_decay_per_day": 28.0,
+  "action_type": "bear_phantom_slam",
+  "magnitude": 11.5,
+  "consumable": false
+}

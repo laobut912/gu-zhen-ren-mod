@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_golden_moon",
+  "result_gu": "guzhenren:golden_moon_gu",
+  "primary_gu": "guzhenren:whirling_moon_gu",
+  "secondary_ingredients": [
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "guzhenren:primeval_stone"
+  ],
+  "min_rank": "rank_2",
+  "essence_cost": 45.0,
+  "base_success_chance": 0.55,
+  "backlash_damage": 6.0,
+  "requires_unlock": true
+}

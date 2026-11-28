@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_red_steel_relic",
+  "result_gu": "guzhenren:red_steel_relic_gu",
+  "primary_gu": "guzhenren:bronze_relic_gu",
+  "secondary_ingredients": [
+    "guzhenren:primeval_stone",
+    "guzhenren:primeval_stone",
+    "minecraft:redstone_block"
+  ],
+  "min_rank": "rank_2",
+  "essence_cost": 40.0,
+  "base_success_chance": 0.52,
+  "backlash_damage": 6.0,
+  "requires_unlock": true
+}

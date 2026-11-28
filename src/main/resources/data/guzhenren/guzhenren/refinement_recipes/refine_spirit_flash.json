@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_spirit_flash",
+  "result_gu": "guzhenren:spirit_flash_gu",
+  "primary_gu": "guzhenren:moonlight_gu",
+  "secondary_ingredients": [
+    "minecraft:lapis_lazuli",
+    "minecraft:lapis_lazuli",
+    "minecraft:book"
+  ],
+  "min_rank": "rank_2",
+  "essence_cost": 26.0,
+  "base_success_chance": 0.66,
+  "backlash_damage": 4.0,
+  "requires_unlock": false
+}

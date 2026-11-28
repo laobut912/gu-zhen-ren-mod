@@ -1,0 +1,16 @@
+{
+  "id": "guzhenren:myriad_beast_stampede",
+  "translation_key": "killermove.guzhenren.myriad_beast_stampede",
+  "path": "strength",
+  "min_rank": "rank_3",
+  "core_gu": "guzhenren:all_out_effort_gu",
+  "support_gus": [
+    "guzhenren:brown_bear_strength_gu",
+    "guzhenren:white_jade_gu"
+  ],
+  "essence_cost": 42.0,
+  "cooldown_ticks": 160,
+  "backlash_damage": 8.0,
+  "effect_type": "myriad_beast_stampede",
+  "base_power": 28.0
+}

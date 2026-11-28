@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:moonlight_gu",
+  "rank": "rank_1",
+  "path": "moon",
+  "category": "attack",
+  "essence_cost": 6.0,
+  "cooldown_ticks": 25,
+  "feed_item": "guzhenren:moon_orchid_petal",
+  "feed_restore": 35.0,
+  "hunger_decay_per_day": 24.0,
+  "action_type": "moon_blade",
+  "magnitude": 7.0,
+  "consumable": false
+}

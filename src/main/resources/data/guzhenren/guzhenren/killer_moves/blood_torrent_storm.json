@@ -1,0 +1,16 @@
+{
+  "id": "guzhenren:blood_torrent_storm",
+  "translation_key": "killermove.guzhenren.blood_torrent_storm",
+  "path": "blood",
+  "min_rank": "rank_2",
+  "core_gu": "guzhenren:blood_blade_gu",
+  "support_gus": [
+    "guzhenren:blood_mark_gu",
+    "guzhenren:blood_escape_gu"
+  ],
+  "essence_cost": 26.0,
+  "cooldown_ticks": 110,
+  "backlash_damage": 7.0,
+  "effect_type": "blood_torrent_storm",
+  "base_power": 24.0
+}

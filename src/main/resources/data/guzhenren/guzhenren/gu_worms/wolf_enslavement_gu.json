@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:wolf_enslavement_gu",
+  "rank": "rank_1",
+  "path": "enslavement",
+  "category": "cultivation",
+  "essence_cost": 12.0,
+  "cooldown_ticks": 90,
+  "feed_item": "minecraft:bone",
+  "feed_restore": 40.0,
+  "hunger_decay_per_day": 24.0,
+  "action_type": "enslave_wolf",
+  "magnitude": 1.0,
+  "consumable": true
+}

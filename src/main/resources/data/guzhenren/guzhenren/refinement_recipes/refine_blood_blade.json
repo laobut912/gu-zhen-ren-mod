@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_blood_blade",
+  "result_gu": "guzhenren:blood_blade_gu",
+  "primary_gu": "guzhenren:blood_mark_gu",
+  "secondary_ingredients": [
+    "guzhenren:blood_essence",
+    "guzhenren:blood_essence",
+    "minecraft:iron_sword"
+  ],
+  "min_rank": "rank_1",
+  "essence_cost": 20.0,
+  "base_success_chance": 0.78,
+  "backlash_damage": 3.5,
+  "requires_unlock": false
+}

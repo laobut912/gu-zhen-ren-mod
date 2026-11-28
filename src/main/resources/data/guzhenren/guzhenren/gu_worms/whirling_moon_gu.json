@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:whirling_moon_gu",
+  "rank": "rank_2",
+  "path": "moon",
+  "category": "attack",
+  "essence_cost": 10.0,
+  "cooldown_ticks": 35,
+  "feed_item": "guzhenren:moon_orchid_petal",
+  "feed_restore": 35.0,
+  "hunger_decay_per_day": 28.0,
+  "action_type": "whirling_moon_blade",
+  "magnitude": 11.0,
+  "consumable": false
+}

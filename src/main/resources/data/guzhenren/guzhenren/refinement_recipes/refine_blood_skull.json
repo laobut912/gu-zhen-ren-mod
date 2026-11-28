@@ -1,0 +1,16 @@
+{
+  "id": "guzhenren:refine_blood_skull",
+  "result_gu": "guzhenren:blood_skull_gu",
+  "primary_gu": "guzhenren:blood_blade_gu",
+  "secondary_ingredients": [
+    "guzhenren:blood_essence",
+    "guzhenren:blood_essence",
+    "minecraft:bone",
+    "guzhenren:primeval_stone"
+  ],
+  "min_rank": "rank_2",
+  "essence_cost": 55.0,
+  "base_success_chance": 0.48,
+  "backlash_damage": 8.0,
+  "requires_unlock": true
+}

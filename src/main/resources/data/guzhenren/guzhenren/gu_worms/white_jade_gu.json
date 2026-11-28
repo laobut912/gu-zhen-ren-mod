@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:white_jade_gu",
+  "rank": "rank_2",
+  "path": "earth",
+  "category": "defense",
+  "essence_cost": 12.0,
+  "cooldown_ticks": 180,
+  "feed_item": "minecraft:quartz",
+  "feed_restore": 35.0,
+  "hunger_decay_per_day": 22.0,
+  "action_type": "white_jade_armor",
+  "magnitude": 8.0,
+  "consumable": false
+}

@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:all_out_effort_gu",
+  "rank": "rank_3",
+  "path": "strength",
+  "category": "attack",
+  "essence_cost": 16.0,
+  "cooldown_ticks": 110,
+  "feed_item": "guzhenren:beast_tendon",
+  "feed_restore": 40.0,
+  "hunger_decay_per_day": 35.0,
+  "action_type": "all_out_beast_surge",
+  "magnitude": 18.0,
+  "consumable": false
+}

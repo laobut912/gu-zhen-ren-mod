@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:liquor_worm_gu",
+  "rank": "rank_1",
+  "path": "food",
+  "category": "cultivation",
+  "essence_cost": 10.0,
+  "cooldown_ticks": 200,
+  "feed_item": "guzhenren:fine_wine",
+  "feed_restore": 40.0,
+  "hunger_decay_per_day": 22.0,
+  "action_type": "liquor_refine",
+  "magnitude": 1.0,
+  "consumable": false
+}

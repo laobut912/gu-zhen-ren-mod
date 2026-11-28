@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_earth_hearing",
+  "result_gu": "guzhenren:earth_hearing_ear_grass_gu",
+  "primary_gu": "guzhenren:vitality_leaf_gu",
+  "secondary_ingredients": [
+    "minecraft:carrot",
+    "minecraft:carrot",
+    "minecraft:amethyst_shard"
+  ],
+  "min_rank": "rank_1",
+  "essence_cost": 22.0,
+  "base_success_chance": 0.72,
+  "backlash_damage": 3.5,
+  "requires_unlock": false
+}

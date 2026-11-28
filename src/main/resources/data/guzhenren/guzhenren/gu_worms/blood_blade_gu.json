@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:blood_blade_gu",
+  "rank": "rank_2",
+  "path": "blood",
+  "category": "attack",
+  "essence_cost": 10.0,
+  "cooldown_ticks": 36,
+  "feed_item": "guzhenren:blood_essence",
+  "feed_restore": 45.0,
+  "hunger_decay_per_day": 20.0,
+  "action_type": "blood_crescent_slash",
+  "magnitude": 11.5,
+  "consumable": false
+}
