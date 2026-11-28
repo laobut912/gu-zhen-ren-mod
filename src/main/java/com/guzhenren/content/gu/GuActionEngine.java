@@ -261,11 +261,13 @@ public final class GuActionEngine {
                 yield true;
             }
             case "bear_phantom_slam" -> {
+                ModEntities.spawnBeastPhantom(level, player, 24);
                 unleashStrengthShockwave(player, level, 5.0, power * 1.25f, 1.1);
                 level.playSound(null, player.blockPosition(), SoundEvents.POLAR_BEAR_WARNING, SoundSource.PLAYERS, 1.0f, 0.8f);
                 yield true;
             }
             case "all_out_beast_surge" -> {
+                ModEntities.spawnBeastPhantom(level, player, 36);
                 float bonusFromMarks = aperture.getDaoMarks(GuPath.STRENGTH) * 0.25f;
                 unleashStrengthShockwave(player, level, 7.5, power * 1.7f + bonusFromMarks, 1.6);
                 player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 200, 1));
@@ -402,6 +404,20 @@ public final class GuActionEngine {
                 aperture.addDaoMarks(GuPath.ENSLAVEMENT, 4);
                 level.sendParticles(ParticleTypes.HEART, targetWolf.getX(), targetWolf.getY() + 0.8, targetWolf.getZ(), 12, 0.3, 0.3, 0.3, 0.05);
                 player.displayClientMessage(Component.translatable("message.guzhenren.wolf_enslaved"), true);
+                yield true;
+            }
+            case "flower_bag_blessing" -> {
+                player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 400, 0));
+                aperture.addApertureStress(-10.0f);
+                level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.9f, 1.2f);
+                player.displayClientMessage(Component.translatable("message.guzhenren.flower_bag_used"), true);
+                yield true;
+            }
+            case "treasure_lotus_bloom" -> {
+                aperture.restoreEssence(45.0f);
+                level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 28, 0.5, 0.6, 0.5, 0.08);
+                level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.3f);
+                player.displayClientMessage(Component.translatable("message.guzhenren.treasure_lotus_bloom"), true);
                 yield true;
             }
             default -> false;

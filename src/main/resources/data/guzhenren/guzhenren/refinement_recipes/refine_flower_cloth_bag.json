@@ -1,0 +1,15 @@
+{
+  "id": "guzhenren:refine_flower_cloth_bag",
+  "result_gu": "guzhenren:flower_cloth_bag_gu",
+  "primary_gu": "guzhenren:vitality_leaf_gu",
+  "secondary_ingredients": [
+    "minecraft:leather",
+    "guzhenren:moon_orchid_petal",
+    "guzhenren:primeval_stone"
+  ],
+  "min_rank": "rank_1",
+  "essence_cost": 16.0,
+  "base_success_chance": 0.8,
+  "backlash_damage": 2.5,
+  "requires_unlock": false
+}

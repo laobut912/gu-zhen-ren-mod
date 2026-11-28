@@ -1,0 +1,16 @@
+{
+  "id": "guzhenren:refine_treasure_lotus",
+  "result_gu": "guzhenren:heavenly_essence_treasure_lotus",
+  "primary_gu": "guzhenren:vitality_leaf_gu",
+  "secondary_ingredients": [
+    "guzhenren:moon_orchid",
+    "guzhenren:primeval_stone",
+    "guzhenren:primeval_stone",
+    "minecraft:diamond"
+  ],
+  "min_rank": "rank_3",
+  "essence_cost": 42.0,
+  "base_success_chance": 0.45,
+  "backlash_damage": 7.0,
+  "requires_unlock": true
+}

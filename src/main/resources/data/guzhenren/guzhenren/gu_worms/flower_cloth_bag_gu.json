@@ -1,0 +1,14 @@
+{
+  "item": "guzhenren:flower_cloth_bag_gu",
+  "rank": "rank_1",
+  "path": "space",
+  "category": "cultivation",
+  "essence_cost": 6.0,
+  "cooldown_ticks": 100,
+  "feed_item": "minecraft:sweet_berries",
+  "feed_restore": 40.0,
+  "hunger_decay_per_day": 15.0,
+  "action_type": "flower_bag_blessing",
+  "magnitude": 4.0,
+  "consumable": false
+}

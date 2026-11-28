@@ -1,0 +1,11 @@
+{
+  "name": "Hợp Luyện & Sát Chiêu",
+  "category": "guzhenren:mechanics",
+  "icon": "guzhenren:all_out_effort_gu",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Bấm [K] để Kéo-Thả Cổ Trùng vào Không Khiếu, đặt thức ăn vào Túi Nuôi Tự Động, Hợp Luyện Cổ Phương và ghép Bát Quái Sát Chiêu. Tra cứu toàn bộ công thức qua JEI!"
+    }
+  ]
+}

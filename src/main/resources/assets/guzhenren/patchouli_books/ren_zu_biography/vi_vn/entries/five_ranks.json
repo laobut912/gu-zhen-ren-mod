@@ -1,0 +1,11 @@
+{
+  "name": "Ngũ Chuyển Đỉnh Phong",
+  "category": "guzhenren:cultivation",
+  "icon": "guzhenren:heavenly_essence_treasure_lotus",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Nhất Chuyển Thanh Đồng -> Nhị Chuyển Xích Thiết -> Tam Chuyển Bạch Ngân -> Tứ Chuyển Hoàng Kim -> Ngũ Chuyển Tử Tinh. Bốn tiểu giai ứng với Quang Mạc, Thủy Mạc, Thạch Mạc và Tinh Mạc."
+    }
+  ]
+}

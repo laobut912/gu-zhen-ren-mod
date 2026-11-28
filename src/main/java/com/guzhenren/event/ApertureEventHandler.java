@@ -55,6 +55,10 @@ public final class ApertureEventHandler {
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            if (!serverPlayer.getPersistentData().getBoolean("guzhenren_starter_book")) {
+                serverPlayer.getPersistentData().putBoolean("guzhenren_starter_book", true);
+                serverPlayer.getInventory().add(new ItemStack(ModItems.REN_ZU_BOOK.get()));
+            }
             ModNetworking.syncAperture(serverPlayer);
         }
     }
@@ -93,6 +97,12 @@ public final class ApertureEventHandler {
                 float baseRegen = 0.65f * aperture.getAptitudeGrade().getRegenMultiplier();
                 if (isNearSpiritSpring(player)) {
                     baseRegen *= 3.5f;
+                }
+                for (ItemStack s : aperture.getStoredGu()) {
+                    if (s.is(ModItems.HEAVENLY_ESSENCE_TREASURE_LOTUS.get())) {
+                        baseRegen += 2.5f;
+                        break;
+                    }
                 }
                 aperture.restoreEssence(baseRegen);
                 dirty = true;
@@ -191,6 +201,7 @@ public final class ApertureEventHandler {
             if (player.getRandom().nextFloat() < procChance) {
                 float bonusDamage = 2.0f + strengthMarks * 0.15f;
                 ServerLevel level = player.serverLevel();
+                ModEntities.spawnBeastPhantom(level, player, 20);
                 target.hurt(level.damageSources().playerAttack(player), bonusDamage);
                 level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + 1.0, target.getZ(), 3, 0.2, 0.2, 0.2, 0.0);
                 level.playSound(null, player.blockPosition(), SoundEvents.POLAR_BEAR_AMBIENT, SoundSource.PLAYERS, 0.65f, 1.3f);

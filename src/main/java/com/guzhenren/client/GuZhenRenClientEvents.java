@@ -2,26 +2,29 @@ package com.guzhenren.client;
 
 import com.guzhenren.GuZhenRenMod;
 import com.guzhenren.client.hud.ApertureHudOverlay;
+import com.guzhenren.client.render.BeastPhantomFallbackRenderer;
 import com.guzhenren.client.screen.ApertureContainerScreen;
 import com.guzhenren.client.screen.RadialSkillMenuScreen;
+import com.guzhenren.client.screen.RenZuTomeScreen;
+import com.guzhenren.compat.geckolib.GeckoClientCompat;
 import com.guzhenren.network.ApertureActionPayload;
 import com.guzhenren.registry.ModAttachments;
+import com.guzhenren.registry.ModEntities;
 import com.guzhenren.registry.ModMenus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Optional;
 
 /**
- * Đăng ký Màn hình Container Không Khiếu, HUD Quả Cầu, Bánh Xe Pháp Trận và Phím tắt trên Dist.CLIENT.
+ * Đăng ký Màn hình Container Không Khiếu, HUD Góc Trái Trên, Bánh Xe Pháp Trận, Sách Cổ & GeckoLib 3D Renderer.
  */
 public final class GuZhenRenClientEvents {
     private GuZhenRenClientEvents() {}
@@ -31,8 +34,24 @@ public final class GuZhenRenClientEvents {
         private ModBusEvents() {}
 
         @SubscribeEvent
+        public static void onClientSetup(FMLClientSetupEvent event) {
+            event.enqueueWork(() -> ClientBookBridge.setOpenBookAction(
+                    () -> Minecraft.getInstance().setScreen(new RenZuTomeScreen())
+            ));
+        }
+
+        @SubscribeEvent
         public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
             event.register(ModMenus.APERTURE_MENU.get(), ApertureContainerScreen::new);
+        }
+
+        @SubscribeEvent
+        public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            if (ModList.get().isLoaded("geckolib")) {
+                GeckoClientCompat.registerPhantomRenderer(event, ModEntities.BEAST_PHANTOM.get());
+            } else {
+                event.registerEntityRenderer(ModEntities.BEAST_PHANTOM.get(), BeastPhantomFallbackRenderer::new);
+            }
         }
 
         @SubscribeEvent

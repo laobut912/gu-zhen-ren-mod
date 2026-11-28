@@ -37,6 +37,15 @@ Mod **Sinh tồn & Tu luyện Sandbox** lấy cảm hứng từ tiểu thuyết 
 | **`R`** | Thi triển Sát Chiêu đang chọn |
 | **Giữ `B`** | Mở **Bánh Xe Pháp Trận Bát Quái (Radial Wheel)** — lia chuột & thả phím để tung nhanh cả **8 ô Cổ Trùng** hoặc **3 Sát Chiêu** |
 
+## Hệ Sinh Thái 6 Mod Phụ Trợ Đã Tích Hợp (`v0.3.0-alpha`)
+Mod hoạt động mượt mà cả khi cài độc lập lẫn khi kết hợp cùng bộ 6 mod phụ trợ trên **NeoForge 1.21.1** (có sẵn gói **`Co-Chan-Nhan-Modpack-0.3.0-alpha.mrpack`** trên trang Releases để tự động cài đủ chỉ với 1 cú nhấp chuột trên Prism Launcher / Modrinth App / CurseForge):
+1. **JEI (`Just Enough Items`)**: Tra cứu trực quan 3 danh mục riêng (*Đỉnh Lô Hợp Luyện Cổ*, *Phàm Đạo Sát Chiêu*, *Thực Phổ Nuôi Cổ*) khi nhấn `R` / `U`.
+2. **Patchouli**: Mở kỳ thư **《Nhân Tổ Truyện & Cổ Sư Bảo Điển》** dưới dạng sách lật trang cổ điển (cũng tích hợp sẵn trình đọc Ngọc Giản riêng nếu không cài Patchouli).
+3. **Jade (`WAILA`)**: Hiển thị thông tin *Linh Tuyền*, *Trận Bàn Hợp Luyện*, *Hoa Lan Trăng*, *Thú Lực Hư Ảnh* và cảnh giới tu vi khi nhìn vào mục tiêu.
+4. **GeckoLib 4**: Kích hoạt mô hình xương 3D phát sáng cho thực thể **Thú Lực Hư Ảnh** khi xuất chiêu Lực Đạo.
+5. **Curios API**: Đeo **Thiên Nguyên Bảo Liên** (+2.5 Chân Nguyên/giây như Linh Tuyền di động) và **Hoa Bố Túi Cổ** (+Giáp & giảm áp lực Không Khiếu) vào ô trang sức *Charm / Belt*.
+6. **LDLib2 (`LowDragLib 2`)**: Mở thêm nút **`✦ LDLib2`** ngay góc phải trên của màn hình `[K]` để xem *Linh Giám Không Khiếu* trên nền Yoga UI.
+
 ## Lệnh hỗ trợ (`/guzhenren`)
 - `/guzhenren status` — Kiểm tra chi tiết Không Khiếu, Chân Nguyên, Áp lực & Đạo Ngân.
 - `/guzhenren awaken <grade_d|grade_c|grade_b|grade_a|ten_extreme>` — Khai Khiếu theo bậc chỉ định.
@@ -46,7 +55,7 @@ Mod **Sinh tồn & Tu luyện Sandbox** lấy cảm hứng từ tiểu thuyết 
 
 ## Build & Kiểm thử
 ```bash
-./gradlew build
-./gradlew runGameTestServer
+./gradlew build runGameTestServer
+python3 scripts/build_modpack.py
 ./gradlew runClient
 ```

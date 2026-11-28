@@ -1,10 +1,12 @@
 package com.guzhenren;
 
+import com.guzhenren.compat.curios.GuZhenRenCuriosCompat;
 import com.guzhenren.network.ModNetworking;
 import com.guzhenren.registry.*;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.slf4j.Logger;
@@ -23,10 +25,15 @@ public class GuZhenRenMod {
         ModItems.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         ModMenus.register(modEventBus);
+        ModEntities.register(modEventBus);
 
         modEventBus.addListener(ModDatapackRegistries::onNewDatapackRegistries);
         modEventBus.addListener(ModNetworking::registerPayloads);
         modEventBus.addListener(this::onCommonSetup);
+
+        if (ModList.get().isLoaded("curios")) {
+            modEventBus.addListener(GuZhenRenCuriosCompat::registerCapabilities);
+        }
     }
 
     private void onCommonSetup(FMLCommonSetupEvent event) {

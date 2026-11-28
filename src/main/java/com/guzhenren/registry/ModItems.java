@@ -136,6 +136,18 @@ public final class ModItems {
             CultivationRank.RANK_1, GuPath.ENSLAVEMENT, GuCategory.CULTIVATION, "enslave_wolf",
             rl("minecraft", "bone"), Rarity.UNCOMMON);
 
+    // ==================== KỲ THƯ & BẢO CỔ PHỤ KIỆN (CURIOS / PATCHOULI) ====================
+    public static final DeferredItem<Item> REN_ZU_BOOK = ITEMS.register("ren_zu_book",
+            () -> new com.guzhenren.content.item.RenZuBookItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+
+    public static final DeferredItem<GuWormItem> FLOWER_CLOTH_BAG_GU = registerGu("flower_cloth_bag_gu",
+            CultivationRank.RANK_1, GuPath.SPACE, GuCategory.CULTIVATION, "flower_bag_blessing",
+            rl("minecraft", "sweet_berries"), Rarity.UNCOMMON);
+
+    public static final DeferredItem<GuWormItem> HEAVENLY_ESSENCE_TREASURE_LOTUS = registerGu("heavenly_essence_treasure_lotus",
+            CultivationRank.RANK_3, GuPath.HEAVEN, GuCategory.CULTIVATION, "treasure_lotus_bloom",
+            rl("guzhenren", "primeval_stone"), Rarity.EPIC);
+
     private ModItems() {}
 
     private static DeferredItem<GuWormItem> registerGu(

@@ -25,16 +25,16 @@ import net.minecraft.world.item.ItemStack;
  * 8 Ô Cổ Trùng lơ lửng trong Chân Nguyên Hải và 6 Ô Túi Nuôi Cổ Tự Động.
  */
 public class ApertureMenu extends AbstractContainerMenu {
-    public static final int SPHERE_CENTER_X = 64;
-    public static final int SPHERE_CENTER_Y = 68;
+    public static final int SPHERE_CENTER_X = 82;
+    public static final int SPHERE_CENTER_Y = 82;
     public static final int SPHERE_ORBIT_RADIUS = 29;
 
-    public static final int FEED_GRID_X = 130;
-    public static final int FEED_GRID_Y = 90;
+    public static final int FEED_GRID_X = 148;
+    public static final int FEED_GRID_Y = 100;
 
-    public static final int PLAYER_INV_X = 80;
-    public static final int PLAYER_INV_Y = 146;
-    public static final int HOTBAR_Y = 204;
+    public static final int PLAYER_INV_X = 98;
+    public static final int PLAYER_INV_Y = 152;
+    public static final int HOTBAR_Y = 208;
 
     private final Player player;
     private final ApertureData aperture;

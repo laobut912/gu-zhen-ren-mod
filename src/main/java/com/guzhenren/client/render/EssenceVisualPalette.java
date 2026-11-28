@@ -77,7 +77,7 @@ public final class EssenceVisualPalette {
     /**
      * Vẽ Quả Cầu Không Khiếu Sống Động (dùng chung cho cả Màn hình Nội Thị [K] và Mini Orb trên HUD).
      */
-    public static void renderApertureSphere(
+    public static void renderFluidOrbCore(
             GuiGraphics graphics,
             int centerX,
             int centerY,
@@ -87,14 +87,12 @@ public final class EssenceVisualPalette {
     ) {
         if (!ap.isAwakened()) {
             drawCircleFilled(graphics, centerX, centerY, radius, 0xDD0D1117);
-            drawCircleRing(graphics, centerX, centerY, radius, 2, 0xFF4A5568);
             return;
         }
 
         EssenceVisual visual = getEssenceVisual(ap.getRank(), ap.getEffectiveSubStage());
         float maxEss = Math.max(1.0f, ap.getMaxEssence());
         float essRatio = Math.clamp(ap.getCurrentEssence() / maxEss, 0.0f, 1.0f);
-        // Chiều cao tối đa của biển Chân Nguyên tỉ lệ với % Tư Chất (20%..100% lòng Không Khiếu)
         float aptitudeHeightFraction = Math.clamp(ap.getAptitudePercent() / 100.0f, 0.18f, 0.96f);
         float seaFillFraction = essRatio * aptitudeHeightFraction;
 
@@ -104,28 +102,24 @@ public final class EssenceVisualPalette {
         int aptitudeCeilingY = bottomY - Math.round(diameter * aptitudeHeightFraction);
         float baseSeaTopY = bottomY - (diameter * seaFillFraction);
 
-        // 1. Vẽ nền Không Khiếu & Sóng Chân Nguyên Hải từng dòng quét hình tròn (pixel-perfect circle)
         for (int dy = -radius; dy <= radius; dy++) {
             int py = centerY + dy;
             int halfSpan = (int) Math.floor(Math.sqrt(radius * radius - dy * dy));
             int leftX = centerX - halfSpan;
             int rightX = centerX + halfSpan;
 
-            // Nền hư không phía trên mặt biển
-            int skyColor = dy < 0 ? 0xE60B101B : 0xEB101826;
+            int skyColor = dy < 0 ? 0xEE080E17 : 0xF00D1623;
             graphics.fill(leftX, py, rightX + 1, py + 1, skyColor);
 
-            // Vạch đứt ngang biểu thị Giới hạn Tư Chất Không Khiếu (Aptitude Ceiling)
-            if (py == aptitudeCeilingY && radius >= 28) {
+            if (py == aptitudeCeilingY && radius >= 24) {
                 for (int sx = leftX + 3; sx < rightX - 3; sx += 5) {
                     graphics.fill(sx, py, Math.min(sx + 3, rightX - 2), py + 1, 0x66F7DC6F);
                 }
             }
         }
 
-        // 2. Vẽ 2 lớp sóng Chân Nguyên Hải chuyển động hình sin trong lòng cầu
         if (seaFillFraction > 0.01f) {
-            float waveAmp = radius >= 30 ? 2.4f : 1.3f;
+            float waveAmp = radius >= 30 ? 2.4f : 1.2f;
             float freq1 = radius >= 30 ? 0.14f : 0.24f;
             float freq2 = radius >= 30 ? 0.21f : 0.35f;
 
@@ -141,24 +135,20 @@ public final class EssenceVisualPalette {
                 int backWaveY = Math.clamp(Math.round(baseSeaTopY + wave2 - 1.5f), colTopLimit, colBottom);
                 int frontWaveY = Math.clamp(Math.round(baseSeaTopY + wave1), colTopLimit, colBottom);
 
-                // Lớp sóng sau (màu sẫm chiều sâu)
                 if (backWaveY < colBottom) {
                     graphics.fill(px, backWaveY, px + 1, colBottom + 1, visual.deepColor());
                 }
-                // Lớp sóng chính
                 if (frontWaveY < colBottom) {
                     int midDepthY = (frontWaveY + colBottom) / 2;
                     graphics.fill(px, frontWaveY, px + 1, Math.max(frontWaveY + 1, midDepthY), visual.bodyColor());
                     if (midDepthY < colBottom) {
                         graphics.fill(px, midDepthY, px + 1, colBottom + 1, visual.deepColor());
                     }
-                    // Bọt sóng bạc đầu trên đỉnh sóng (crest highlight)
                     int crestColor = ap.getLiquorBuffTicks() > 0 ? 0xFFFFE082 : visual.crestColor();
                     graphics.fill(px, frontWaveY, px + 1, Math.min(colBottom + 1, frontWaveY + 2), crestColor);
                 }
             }
 
-            // Bọt linh khí lơ lửng bay lên từ đáy Chân Nguyên Hải
             int bubbleCount = radius >= 30 ? 6 : 3;
             for (int b = 0; b < bubbleCount; b++) {
                 float cycle = (animSeconds * 0.45f + b * 0.19f) % 1.0f;
@@ -169,8 +159,21 @@ public final class EssenceVisualPalette {
                 }
             }
         }
+    }
 
-        // 3. Vẽ 4 loại Màng Khiếu Bích (Quang Mạc / Thủy Mạc / Thạch Mạc / Tinh Mạc)
+    public static void renderApertureSphere(
+            GuiGraphics graphics,
+            int centerX,
+            int centerY,
+            int radius,
+            ApertureData ap,
+            float animSeconds
+    ) {
+        renderFluidOrbCore(graphics, centerX, centerY, radius, ap, animSeconds);
+        if (!ap.isAwakened()) {
+            drawCircleRing(graphics, centerX, centerY, radius, 2, 0xFF4A5568);
+            return;
+        }
         renderWallMembrane(graphics, centerX, centerY, radius, ap.getSubStage(), animSeconds);
 
         // 4. Vẽ vòng cung tiến độ Ôn Dưỡng Khiếu Bích (0..100%) ôm sát viền ngoài
