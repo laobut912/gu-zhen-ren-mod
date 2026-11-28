@@ -52,7 +52,7 @@ public class GuZhenRenJeiPlugin implements IModPlugin {
             RecipeType.create(GuZhenRenMod.MOD_ID, "gu_feeding", GuDefinition.class);
 
     private static final ResourceLocation SLOT_TEX =
-            ResourceLocation.fromNamespaceAndPath(GuZhenRenMod.MOD_ID, "textures/gui/hud_slot.png");
+            ResourceLocation.fromNamespaceAndPath(GuZhenRenMod.MOD_ID, "textures/gui/hud_slot_24.png");
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -148,7 +148,7 @@ public class GuZhenRenJeiPlugin implements IModPlugin {
 
             graphics.blit(SLOT_TEX, 6, 22, 0, 0, 24, 24, 24, 24);
             for (int i = 0; i < recipe.secondaryIngredients().size(); i++) {
-                graphics.blit(SLOT_TEX, 36 + i * 20, 2, 0, 0, 24, 24, 24, 24);
+                com.guzhenren.client.gui.JadeUi.slot18(graphics, 40 + i * 20, 6);
             }
             graphics.blit(SLOT_TEX, 128, 22, 0, 0, 24, 24, 24, 24);
 

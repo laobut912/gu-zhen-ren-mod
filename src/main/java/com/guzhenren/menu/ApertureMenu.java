@@ -25,16 +25,24 @@ import net.minecraft.world.item.ItemStack;
  * 8 Ô Cổ Trùng lơ lửng trong Chân Nguyên Hải và 6 Ô Túi Nuôi Cổ Tự Động.
  */
 public class ApertureMenu extends AbstractContainerMenu {
-    public static final int SPHERE_CENTER_X = 82;
-    public static final int SPHERE_CENTER_Y = 82;
+    /*
+     * Bố cục chuẩn pixel cho bảng 320 x 228 (viền 7px, nội dung an toàn trong [10, 310] x [10, 219]):
+     *  - Nửa trên (y 10..126): Cầu Không Khiếu r=46 tâm (62,66) | cột giữa x>=118 | cột nút x 222..310
+     *  - Kim tuyến phân cách y=129
+     *  - Nửa dưới: Đạo Ngân [10..75] | Hành trang 9x18 [79..241] | Chân Nguyên [245..310]
+     * Toạ độ dưới đây là góc trên-trái của item 16x16 (khung slot 18x18 vẽ ở -1,-1).
+     */
+    public static final int SPHERE_CENTER_X = 62;
+    public static final int SPHERE_CENTER_Y = 66;
     public static final int SPHERE_ORBIT_RADIUS = 29;
 
-    public static final int FEED_GRID_X = 148;
-    public static final int FEED_GRID_Y = 100;
+    public static final int FEED_GRID_X = 120;
+    public static final int FEED_GRID_Y = 84;
+    public static final int FEED_SPACING = 18;
 
-    public static final int PLAYER_INV_X = 98;
-    public static final int PLAYER_INV_Y = 152;
-    public static final int HOTBAR_Y = 208;
+    public static final int PLAYER_INV_X = 80;
+    public static final int PLAYER_INV_Y = 144;
+    public static final int HOTBAR_Y = 202;
 
     private final Player player;
     private final ApertureData aperture;
@@ -86,7 +94,7 @@ public class ApertureMenu extends AbstractContainerMenu {
         for (int i = 0; i < ApertureData.FEED_POUCH_SLOTS; i++) {
             int col = i % 3;
             int row = i / 3;
-            this.addSlot(new Slot(feedContainer, i, FEED_GRID_X + col * 20, FEED_GRID_Y + row * 20) {
+            this.addSlot(new Slot(feedContainer, i, FEED_GRID_X + col * FEED_SPACING, FEED_GRID_Y + row * FEED_SPACING) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return !(stack.getItem() instanceof GuWormItem);

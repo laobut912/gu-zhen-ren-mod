@@ -2,6 +2,7 @@ package com.guzhenren.client.screen;
 
 import com.guzhenren.attachment.ApertureData;
 import com.guzhenren.client.ModKeyBindings;
+import com.guzhenren.client.gui.JadeUi;
 import com.guzhenren.client.render.EssenceVisualPalette;
 import com.guzhenren.component.GuInstanceData;
 import com.guzhenren.content.item.GuWormItem;
@@ -69,14 +70,10 @@ public class RadialSkillMenuScreen extends Screen {
                 if (hover) hoveredKillerMoveIdx = i;
 
                 boolean selected = (i == ap.getSelectedKillerMoveIndex());
-                graphics.fill(px, plaqueY, px + 98, plaqueY + 22, hover ? 0xEE2C1E0A : 0xCC101824);
-                graphics.renderOutline(px, plaqueY, 98, 22, hover ? 0xFFFFF176 : (selected ? 0xFFFFD700 : 0xFF7D6638));
+                JadeUi.plaque(graphics, px, plaqueY, 98, 22, selected, hover);
 
                 String nm = m.matchedRecipeId() != null ? Component.translatable(m.displayName()).getString() : m.displayName();
-                if (this.font.width(nm) > 90) {
-                    nm = this.font.plainSubstrByWidth(nm, 86) + "..";
-                }
-                graphics.drawCenteredString(this.font, nm, px + 49, plaqueY + 7, hover ? 0xFFFFFFFF : 0xFFFFE082);
+                JadeUi.centeredText(graphics, this.font, nm, px + 49, plaqueY + 7, 90, hover ? 0xFFFFFFFF : 0xFFFFE082, true);
             }
         }
 
@@ -113,7 +110,10 @@ public class RadialSkillMenuScreen extends Screen {
             if (!st.isEmpty()) {
                 graphics.renderItem(st, nx - 8, ny - 8);
                 if (isVital) {
+                    graphics.pose().pushPose();
+                    graphics.pose().translate(0.0f, 0.0f, 210.0f);
                     graphics.drawString(this.font, "★", nx + 5, ny - 11, 0xFFFFD700, true);
+                    graphics.pose().popPose();
                 }
             } else {
                 graphics.drawCenteredString(this.font, String.valueOf(i + 1), nx, ny - 4, 0xFF566573);

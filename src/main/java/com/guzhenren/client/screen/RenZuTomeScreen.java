@@ -1,11 +1,9 @@
 package com.guzhenren.client.screen;
 
-import com.guzhenren.GuZhenRenMod;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.guzhenren.client.gui.JadeUi;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 
 import java.util.List;
@@ -15,15 +13,11 @@ import java.util.List;
  * (dùng tự động khi người chơi chưa cài Patchouli; nếu cài Patchouli sẽ mở giao diện sách lật Patchouli).
  */
 public class RenZuTomeScreen extends Screen {
-    private static final ResourceLocation TABLET_TEX =
-            ResourceLocation.fromNamespaceAndPath(GuZhenRenMod.MOD_ID, "textures/gui/aperture_tablet.png");
-    private static final ResourceLocation BANNER_TEX =
-            ResourceLocation.fromNamespaceAndPath(GuZhenRenMod.MOD_ID, "textures/gui/hud_banner.png");
 
     private static final String[][] CHAPTERS = {
             {
                     "Chương I: Nhân Tổ & Hy Vọng Cổ",
-                    "Thuở thái cổ, Nhân Tổ bước đi trong Tuyệt Cảnh bị ba con thái cổ hoang thú vây khốn. Trong khoảnh khắc vạn niệm俱 tro, một điểm bạch quang nhỏ bé mang tên [Hy Vọng Cổ] lặng lẽ bay vào trái tim ông.\n\nNhờ Hy Vọng Cổ mở ra Không Khiếu trong cơ thể, con người mới có thể thu nạp linh khí đất trời hóa thành Chân Nguyên Hải, bước lên con đường Cổ Sư nghịch thiên cải mệnh!"
+                    "Thuở thái cổ, Nhân Tổ bước đi trong Tuyệt Cảnh bị ba con thái cổ hoang thú vây khốn. Trong khoảnh khắc vạn niệm tro tàn, một điểm bạch quang nhỏ bé mang tên [Hy Vọng Cổ] lặng lẽ bay vào trái tim ông.\n\nNhờ Hy Vọng Cổ mở ra Không Khiếu trong cơ thể, con người mới có thể thu nạp linh khí đất trời hóa thành Chân Nguyên Hải, bước lên con đường Cổ Sư nghịch thiên cải mệnh!"
             },
             {
                     "Chương II: Tư Chất & Ngũ Chuyển Đỉnh Phong",
@@ -42,8 +36,11 @@ public class RenZuTomeScreen extends Screen {
     private int page = 0;
     private int leftPos;
     private int topPos;
-    private final int w = 356;
-    private final int h = 252;
+    private final int w = JadeUi.TABLET_W;   // 320
+    private final int h = JadeUi.TABLET_H;   // 228
+    private static final int NAV_Y = 200;
+    private static final int NAV_W = 90;
+    private static final int NAV_H = 18;
 
     public RenZuTomeScreen() {
         super(Component.translatable("item.guzhenren.ren_zu_book"));
@@ -58,46 +55,53 @@ public class RenZuTomeScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(graphics, mouseX, mouseY, partialTick);
-        RenderSystem.enableBlend();
-        graphics.blit(TABLET_TEX, leftPos, topPos, 0, 0, w, h, 512, 256);
-        graphics.blit(BANNER_TEX, leftPos + 98, topPos + 24, 0, 0, 160, 32, 160, 38);
+        JadeUi.blitNative(graphics, JadeUi.TABLET, leftPos, topPos, w, h);
 
-        graphics.drawCenteredString(this.font, "《 Nhân Tổ Truyện & Cổ Sư Bảo Điển 》", leftPos + w / 2, topPos + 35, 0xFFFFE082);
-        graphics.drawCenteredString(this.font, CHAPTERS[page][0], leftPos + w / 2, topPos + 64, 0xFF76D7EA);
+        // Hoành phi tiêu đề
+        JadeUi.plaque(graphics, leftPos + 40, topPos + 12, w - 80, 20, true, false);
+        JadeUi.centeredText(graphics, this.font, "《 Nhân Tổ Truyện & Cổ Sư Bảo Điển 》", leftPos + w / 2, topPos + 18, w - 96, 0xFFFFE082, true);
 
-        List<FormattedCharSequence> lines = this.font.split(Component.literal(CHAPTERS[page][1]), 284);
-        int y = topPos + 84;
+        JadeUi.centeredText(graphics, this.font, CHAPTERS[page][0], leftPos + w / 2, topPos + 40, w - 24, 0xFF76D7EA, true);
+        JadeUi.divider(graphics, leftPos + 20, leftPos + w - 20, topPos + 51);
+
+        int textX = leftPos + 18;
+        int textW = w - 36;
+        int y = topPos + 57;
+        int maxY = topPos + NAV_Y - 10;
+        List<FormattedCharSequence> lines = this.font.split(Component.literal(CHAPTERS[page][1]), textW);
         for (FormattedCharSequence line : lines) {
-            graphics.drawString(this.font, line, leftPos + 36, y, 0xFFE5E8E8, false);
-            y += 12;
+            if (y > maxY) break;
+            graphics.drawString(this.font, line, textX, y, 0xFFE5E8E8, false);
+            y += 11;
         }
 
-        // Nút chuyển chương dưới đáy ngọc giản
-        int navY = topPos + 202;
-        drawBookButton(graphics, leftPos + 42, navY, 76, 20, "◀ Chương trước", mouseX, mouseY);
-        graphics.drawCenteredString(this.font, (page + 1) + " / " + CHAPTERS.length, leftPos + w / 2, navY + 6, 0xFFC8A24A);
-        drawBookButton(graphics, leftPos + w - 118, navY, 76, 20, "Chương tiếp ▶", mouseX, mouseY);
+        // Nút chuyển chương
+        int ny = topPos + NAV_Y;
+        drawBookButton(graphics, leftPos + 14, ny, "◀ Chương trước", mouseX, mouseY);
+        graphics.drawCenteredString(this.font, (page + 1) + " / " + CHAPTERS.length, leftPos + w / 2, ny + 5, 0xFFC8A24A);
+        drawBookButton(graphics, leftPos + w - 14 - NAV_W, ny, "Chương tiếp ▶", mouseX, mouseY);
 
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
-    private void drawBookButton(GuiGraphics g, int x, int y, int bw, int bh, String text, int mx, int my) {
-        boolean hov = mx >= x && mx < x + bw && my >= y && my < y + bh;
-        g.fill(x, y, x + bw, y + bh, hov ? 0xEE223648 : 0xCC111C27);
-        g.renderOutline(x, y, bw, bh, hov ? 0xFFFFD700 : 0xFF8D733F);
-        g.drawCenteredString(this.font, text, x + bw / 2, y + 6, hov ? 0xFFFFFFFF : 0xFFFFE082);
+    private void drawBookButton(GuiGraphics g, int x, int y, String text, int mx, int my) {
+        boolean hov = mx >= x && mx < x + NAV_W && my >= y && my < y + NAV_H;
+        JadeUi.plaque(g, x, y, NAV_W, NAV_H, false, hov);
+        JadeUi.centeredText(g, this.font, text, x + NAV_W / 2, y + 5, NAV_W - 10, hov ? 0xFFFFFFFF : 0xFFFFE082, true);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        int navY = topPos + 202;
-        if (mouseX >= leftPos + 42 && mouseX < leftPos + 118 && mouseY >= navY && mouseY < navY + 20) {
-            page = Math.floorMod(page - 1, CHAPTERS.length);
-            return true;
-        }
-        if (mouseX >= leftPos + w - 118 && mouseX < leftPos + w - 42 && mouseY >= navY && mouseY < navY + 20) {
-            page = Math.floorMod(page + 1, CHAPTERS.length);
-            return true;
+        int ny = topPos + NAV_Y;
+        if (mouseY >= ny && mouseY < ny + NAV_H) {
+            if (mouseX >= leftPos + 14 && mouseX < leftPos + 14 + NAV_W) {
+                page = Math.floorMod(page - 1, CHAPTERS.length);
+                return true;
+            }
+            if (mouseX >= leftPos + w - 14 - NAV_W && mouseX < leftPos + w - 14) {
+                page = Math.floorMod(page + 1, CHAPTERS.length);
+                return true;
+            }
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }

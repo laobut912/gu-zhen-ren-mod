@@ -1,6 +1,6 @@
 package com.guzhenren.client.screen;
 
-import com.guzhenren.GuZhenRenMod;
+import com.guzhenren.client.gui.JadeUi;
 import com.guzhenren.api.GuPath;
 import com.guzhenren.attachment.ApertureData;
 import com.guzhenren.client.render.EssenceVisualPalette;
@@ -34,19 +34,44 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.*;
 
 /**
- * Màn hình Container Cổ Phong Hạng Nặng (356 x 252 — Texture Ngọc Thạch Chạm Mây Vàng):
- * - Kết hợp khung `aperture_tablet.png`, mặt cầu kính `hud_orb_glass.png`, ô ngọc `hud_slot.png` & hoành phi `hud_banner.png`
- * - Tích hợp nút mở LDLib2 Linh Giám khi cài kèm LowDragLib 2!
+ * Màn hình Nội Thị Không Khiếu [K] — bảng Ngọc Thạch 320 x 228 chuẩn pixel 1:1.
+ *
+ * - Nền `aperture_tablet.png` đúng 320x228 (viền đồng 7px), mọi nội dung nằm trong vùng an toàn >= 10px.
+ * - Tab, nút, bảng phụ vẽ bằng {@link JadeUi} (fill) nên luôn khít ở mọi kích thước, mọi GUI Scale.
+ * - Tổng chiều cao kể cả dải tab = 244px  →  vừa màn 1080p ở GUI Scale 4 (270px).
+ * - Tích hợp nút mở LDLib2 Linh Giám khi cài kèm LowDragLib 2.
  */
 public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMenu> {
-    private static final ResourceLocation TABLET_TEX =
-            ResourceLocation.fromNamespaceAndPath(GuZhenRenMod.MOD_ID, "textures/gui/aperture_tablet.png");
-    private static final ResourceLocation ORB_GLASS_TEX =
-            ResourceLocation.fromNamespaceAndPath(GuZhenRenMod.MOD_ID, "textures/gui/hud_orb_glass.png");
-    private static final ResourceLocation BANNER_TEX =
-            ResourceLocation.fromNamespaceAndPath(GuZhenRenMod.MOD_ID, "textures/gui/hud_banner.png");
-    private static final ResourceLocation SLOT_TEX =
-            ResourceLocation.fromNamespaceAndPath(GuZhenRenMod.MOD_ID, "textures/gui/hud_slot.png");
+    private static final int TAB_H = 16;
+    private static final int TAB_W = 80;
+    private static final int TAB_X0 = 10;
+    private static final int TAB_STEP = 82;
+
+    // Cột nút Tab 0
+    private static final int BTN_X = 222;
+    private static final int BTN_Y = 38;
+    private static final int BTN_W = 88;
+    private static final int BTN_H = 18;
+    private static final int BTN_STEP = 21;
+
+    // Tab 1: danh sách Cổ Phương & bảng Đỉnh Lô
+    private static final int LIST_X = 10;
+    private static final int LIST_Y = 22;
+    private static final int LIST_W = 120;
+    private static final int LIST_ROW_H = 24;
+    private static final int LIST_ROWS = 4;
+    private static final int ALTAR_X = 136;
+    private static final int ALTAR_Y = 10;
+    private static final int ALTAR_W = 174;
+    private static final int ALTAR_H = 116;
+
+    // Tab 2: Sát Chiêu
+    private static final int KM_X = 118;
+    private static final int KM_W = 192;
+    private static final int KM_LIST_Y = 88;
+    private static final int KM_ROW_H = 12;
+    private static final int KM_ROW_STEP = 13;
+    private static final int KM_ROW_W = 174;
 
     private record CustomButtonRect(int x, int y, int w, int h, Component label, List<Component> tooltip, Runnable onClick, boolean goldenGlow) {
         boolean contains(double mx, double my) {
@@ -65,15 +90,17 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
 
     public ApertureContainerScreen(ApertureMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageWidth = 356;
-        this.imageHeight = 252;
+        this.imageWidth = JadeUi.TABLET_W;
+        this.imageHeight = JadeUi.TABLET_H;
         this.inventoryLabelX = ApertureMenu.PLAYER_INV_X;
-        this.inventoryLabelY = 141;
+        this.inventoryLabelY = 133;
     }
 
     @Override
     protected void init() {
         super.init();
+        // Căn giữa theo chiều dọc TÍNH CẢ dải tab phía trên để tab không bao giờ tràn khỏi mép màn hình
+        this.topPos = Math.max(TAB_H, (this.height - this.imageHeight + TAB_H) / 2);
         rebuildActionButtons();
     }
 
@@ -93,7 +120,7 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
 
         if (ModList.get().isLoaded("ldlib2")) {
             actionButtons.add(new CustomButtonRect(
-                    leftPos + imageWidth - 82, topPos - 18, 54, 17,
+                    leftPos + imageWidth - 10 - 52, topPos - TAB_H + 2, 52, TAB_H - 2,
                     Component.literal("✦ LDLib2"),
                     List.of(Component.literal("Mở Linh Giám Không Khiếu (LDLib2 Yoga UI)").withStyle(ChatFormatting.AQUA)),
                     GuZhenRenLDLibCompat::openLDLibInspector,
@@ -102,10 +129,10 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
         }
 
         if (tab == 0) {
-            int bx = leftPos + 234;
-            int by = topPos + 42;
-            int bw = 94;
-            int bh = 20;
+            int bx = leftPos + BTN_X;
+            int by = topPos + BTN_Y;
+            int bw = BTN_W;
+            int bh = BTN_H;
 
             boolean readyBreak = ap.getWallProgress() >= 99.9f;
             actionButtons.add(new CustomButtonRect(
@@ -120,7 +147,7 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
             ));
 
             actionButtons.add(new CustomButtonRect(
-                    bx, by + 23, bw, bh,
+                    bx, by + BTN_STEP, bw, bh,
                     Component.translatable("screen.guzhenren.btn_feed_gu"),
                     List.of(
                             Component.translatable("tooltip.guzhenren.btn_feed_title").withStyle(ChatFormatting.GREEN),
@@ -131,7 +158,7 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
             ));
 
             actionButtons.add(new CustomButtonRect(
-                    bx, by + 46, bw, bh,
+                    bx, by + BTN_STEP * 2, bw, bh,
                     Component.translatable("screen.guzhenren.btn_refine_short"),
                     List.of(
                             Component.translatable("tooltip.guzhenren.btn_refine_wild_title").withStyle(ChatFormatting.LIGHT_PURPLE),
@@ -142,7 +169,7 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
             ));
 
             actionButtons.add(new CustomButtonRect(
-                    bx, by + 69, bw, bh,
+                    bx, by + BTN_STEP * 3, bw, bh,
                     Component.translatable("screen.guzhenren.btn_vital_short"),
                     List.of(
                             Component.translatable("tooltip.guzhenren.btn_vital_title").withStyle(ChatFormatting.GOLD),
@@ -153,7 +180,7 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
             ));
         } else if (tab == 1) {
             actionButtons.add(new CustomButtonRect(
-                    leftPos + 178, topPos + 114, 134, 20,
+                    leftPos + ALTAR_X + 6, topPos + ALTAR_Y + ALTAR_H - 6 - BTN_H, ALTAR_W - 12, BTN_H,
                     Component.translatable("screen.guzhenren.btn_execute_refine"),
                     List.of(Component.translatable("tooltip.guzhenren.btn_execute_refine_desc").withStyle(ChatFormatting.GRAY)),
                     () -> {
@@ -167,7 +194,7 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
             ));
         } else if (tab == 2) {
             actionButtons.add(new CustomButtonRect(
-                    leftPos + 148, topPos + 64, 174, 19,
+                    leftPos + KM_X, topPos + 52, KM_W, BTN_H,
                     Component.translatable("screen.guzhenren.btn_assemble_killermove"),
                     List.of(Component.translatable("tooltip.guzhenren.btn_assemble_desc").withStyle(ChatFormatting.GRAY)),
                     () -> sendAction(ApertureActionPayload.ACTION_ASSEMBLE_KILLER_MOVE, selectedGuSlot, supportBitmask, Optional.empty()),
@@ -191,30 +218,38 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
 
-        // 1. Vẽ 3 Thẻ Hoành Phi Tab phía trên viền mây vàng
+        // 1. Dải tab hoành phi (vẽ trước để mép dưới tab đang mở hòa vào viền bảng)
         renderTopTabs(graphics, mouseX, mouseY);
 
-        // 2. Vẽ Bảng Ngọc Thạch Chạm Mây Vàng (356 x 252 từ atlas 512 x 256)
-        graphics.blit(TABLET_TEX, leftPos, topPos, 0, 0, imageWidth, imageHeight, 512, 256);
+        // 2. Bảng Ngọc Thạch 320x228 — blit nguyên bản 1:1
+        JadeUi.blitNative(graphics, JadeUi.TABLET, leftPos, topPos, imageWidth, imageHeight);
 
-        // Thanh kim tuyến mảnh phân cách Không Khiếu (trên) và Hành Trang (dưới)
-        graphics.fill(leftPos + 28, topPos + 139, leftPos + imageWidth - 28, topPos + 140, 0xAA9A7D3A);
+        // Tab đang mở "nối" vào bảng: xoá viền trên ngay dưới tab
+        int active = menu.getActiveTab();
+        int atx = leftPos + TAB_X0 + active * TAB_STEP;
+        graphics.fill(atx + 2, topPos, atx + TAB_W - 2, topPos + 2, 0xFF1C463D);
 
-        // 3. Vẽ Nửa Dưới: 36 Ô Hành Trang chạm ngọc + 2 Cột Đạo Ngân & Chân Nguyên
+        // Kim tuyến phân cách nửa trên / nửa dưới
+        JadeUi.divider(graphics, leftPos + 10, leftPos + imageWidth - 10, topPos + 129);
+
+        // 3. Nửa dưới: Hành trang + 2 cột thông tin
         renderLowerInventoryAndFlanks(graphics, player, ap, mouseX, mouseY);
 
-        // 4. Vẽ Nửa Trên theo Tab đang mở
-        int tab = menu.getActiveTab();
-        if (tab == 0) {
+        // 4. Nửa trên theo tab
+        if (active == 0) {
             renderApertureTab(graphics, player, ap, animSeconds, mouseX, mouseY);
-        } else if (tab == 1) {
+        } else if (active == 1) {
             renderRefinementTab(graphics, player, ap, mouseX, mouseY);
         } else {
             renderKillerMoveTab(graphics, player, ap, animSeconds, mouseX, mouseY);
         }
 
-        // 5. Vẽ các Nút Cổ Phong
+        // 5. Nút
         renderCustomButtons(graphics, mouseX, mouseY);
+    }
+
+    private int tabY(int i) {
+        return i == menu.getActiveTab() ? topPos - TAB_H : topPos - TAB_H + 3;
     }
 
     private void renderTopTabs(GuiGraphics graphics, int mouseX, int mouseY) {
@@ -225,59 +260,55 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
         };
         int active = menu.getActiveTab();
         for (int i = 0; i < 3; i++) {
-            int tx = leftPos + 28 + i * 80;
-            int tw = 76;
+            int tx = leftPos + TAB_X0 + i * TAB_STEP;
+            int ty = tabY(i);
             boolean isCurrent = (i == active);
-            int ty = isCurrent ? topPos - 18 : topPos - 15;
-            int th = isCurrent ? 20 : 17;
-            boolean hovered = mouseX >= tx && mouseX < tx + tw && mouseY >= ty && mouseY < ty + th;
+            int th = topPos - ty + 2; // phủ xuống 2px dưới mép bảng
+            boolean hovered = mouseX >= tx && mouseX < tx + TAB_W && mouseY >= ty && mouseY < topPos;
 
-            RenderSystem.enableBlend();
-            graphics.blit(BANNER_TEX, tx, ty, 0, 0, tw, th, 160, 38);
-            if (isCurrent) {
-                graphics.renderOutline(tx, ty, tw, th, 0xFFFFD700);
-            }
-            int textColor = isCurrent ? 0xFFFFE082 : (hovered ? 0xFFFFFFFF : 0xFFBDC3C7);
-            drawScaledCenteredText(graphics, Component.translatable(tabKeys[i]).getString(), tx + tw / 2, ty + 5, tw - 8, textColor);
+            JadeUi.plaque(graphics, tx, ty, TAB_W, th, isCurrent, hovered && !isCurrent);
+            int textColor = isCurrent ? 0xFFFFE082 : (hovered ? 0xFFFFFFFF : 0xFFAAB7B8);
+            JadeUi.centeredText(graphics, this.font, Component.translatable(tabKeys[i]).getString(),
+                    tx + TAB_W / 2, ty + 4, TAB_W - 10, textColor, true);
         }
     }
 
     private void renderLowerInventoryAndFlanks(GuiGraphics graphics, Player player, ApertureData ap, int mouseX, int mouseY) {
-        // Vẽ 27 ô túi đồ + 9 ô Hotbar bằng texture ngọc khắc `hud_slot.png`
+        // 27 ô túi đồ + 9 ô Hotbar — khung 18x18 nguyên bản bao đúng item 16x16
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                drawTexturedSlot(graphics,
+                JadeUi.slot18(graphics,
                         leftPos + ApertureMenu.PLAYER_INV_X + col * 18,
-                        topPos + ApertureMenu.PLAYER_INV_Y + row * 18,
-                        false, false);
+                        topPos + ApertureMenu.PLAYER_INV_Y + row * 18);
             }
         }
         for (int col = 0; col < 9; col++) {
-            drawTexturedSlot(graphics,
+            JadeUi.slot18(graphics,
                     leftPos + ApertureMenu.PLAYER_INV_X + col * 18,
-                    topPos + ApertureMenu.HOTBAR_Y,
-                    false, false);
+                    topPos + ApertureMenu.HOTBAR_Y);
         }
 
-        // Cột Trái (x = 28..92): Bảng Đạo Ngân Nội Tại
-        int lx = leftPos + 28;
-        int ly = topPos + 144;
-        graphics.fill(lx, ly, lx + 64, ly + 82, 0x99070D14);
-        graphics.renderOutline(lx, ly, 64, 82, 0xFF6E5A32);
-        graphics.drawString(this.font, "Đạo Ngân", lx + 4, ly + 3, 0xFFE6C365, false);
+        int panelY = topPos + 132;
+        int panelW = 65;
+        int panelH = 87;
+        int innerW = panelW - 8;
 
-        int rowY = ly + 15;
+        // Cột Trái [10..75): Đạo Ngân
+        int lx = leftPos + 10;
+        JadeUi.inset(graphics, lx, panelY, panelW, panelH);
+        JadeUi.header(graphics, this.font, "Đạo Ngân", lx + 4, panelY + 4, innerW);
+
+        int rowY = panelY + 18;
         int shown = 0;
         for (Map.Entry<GuPath, Integer> e : ap.getAllDaoMarks().entrySet()) {
-            if (e.getValue() > 0 && shown < 4) {
+            if (e.getValue() > 0 && shown < 5) {
                 GuPath path = e.getKey();
                 int marks = e.getValue();
-                int dotColor = 0xFF000000 | path.getColor();
-                graphics.fill(lx + 4, rowY + 2, lx + 8, rowY + 6, dotColor);
+                graphics.fill(lx + 4, rowY + 2, lx + 8, rowY + 6, 0xFF000000 | path.getColor());
                 String shortLine = Component.translatable(path.getTranslationKey()).getString() + ": " + marks;
-                drawScaledText(graphics, shortLine, lx + 10, rowY, 52, 0xFFD7BDE2);
+                JadeUi.text(graphics, this.font, shortLine, lx + 11, rowY, panelW - 15, 0xFFD7BDE2, false);
 
-                if (mouseX >= lx + 2 && mouseX < lx + 62 && mouseY >= rowY - 1 && mouseY < rowY + 9) {
+                if (mouseX >= lx + 2 && mouseX < lx + panelW - 2 && mouseY >= rowY - 1 && mouseY < rowY + 10) {
                     float mult = ap.computePathPowerMultiplier(path);
                     float pen = ap.computeEssenceConflictPenalty(path);
                     hoveredCustomTooltip = List.of(
@@ -287,36 +318,39 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
                             Component.literal(String.format("Hệ số Chân Nguyên: %.0f%%", pen * 100f)).withStyle(ChatFormatting.YELLOW)
                     );
                 }
-                rowY += 12;
+                rowY += 11;
                 shown++;
             }
         }
         if (shown == 0) {
-            drawScaledText(graphics, "Thuần khiết (0)", lx + 4, rowY, 56, 0xFF7F8C8D);
+            JadeUi.text(graphics, this.font, "Thuần khiết", lx + 4, rowY, innerW, 0xFF7F8C8D, false);
         }
         if (ap.getDemonicScore() > 0) {
-            drawScaledText(graphics, "Ma tính: " + ap.getDemonicScore(), lx + 4, ly + 69, 56, 0xFFE74C3C);
+            JadeUi.text(graphics, this.font, "Ma tính: " + ap.getDemonicScore(), lx + 4, panelY + panelH - 12, innerW, 0xFFE74C3C, false);
         }
 
-        // Cột Phải (x = 264..328): Trạng Thái Chân Nguyên Hải 20 Cấp
-        int rx = leftPos + 264;
-        int ry = topPos + 144;
-        graphics.fill(rx, ry, rx + 64, ry + 82, 0x99070D14);
-        graphics.renderOutline(rx, ry, 64, 82, 0xFF6E5A32);
-        graphics.drawString(this.font, "Chân Nguyên", rx + 3, ry + 3, 0xFFE6C365, false);
-
+        // Cột Phải [245..310): Chân Nguyên Hải
+        int rx = leftPos + 245;
+        JadeUi.inset(graphics, rx, panelY, panelW, panelH);
+        JadeUi.header(graphics, this.font, "Chân Nguyên", rx + 4, panelY + 4, innerW);
         if (ap.isAwakened()) {
             var vis = EssenceVisualPalette.getEssenceVisual(ap.getRank(), ap.getEffectiveSubStage());
-            drawScaledText(graphics, Component.translatable(vis.nameTranslationKey()).getString(), rx + 4, ry + 16, 56, vis.crestColor());
-            drawScaledText(graphics, String.format("%.0f / %.0f", ap.getCurrentEssence(), ap.getMaxEssence()), rx + 4, ry + 30, 56, 0xFFFFFFFF);
-            drawScaledText(graphics, String.format("Bích: %.0f%%", ap.getWallProgress()), rx + 4, ry + 44, 56, 0xFF76D7EA);
+            JadeUi.text(graphics, this.font, Component.translatable(vis.nameTranslationKey()).getString(), rx + 4, panelY + 18, innerW, vis.crestColor(), false);
+            JadeUi.text(graphics, this.font, String.format("%.0f / %.0f", ap.getCurrentEssence(), ap.getMaxEssence()), rx + 4, panelY + 31, innerW, 0xFFFFFFFF, false);
+
+            // thanh Chân Nguyên mảnh
+            float ratio = Math.clamp(ap.getCurrentEssence() / Math.max(1f, ap.getMaxEssence()), 0f, 1f);
+            graphics.fill(rx + 4, panelY + 41, rx + 4 + innerW, panelY + 44, JadeUi.OUTLINE);
+            graphics.fill(rx + 5, panelY + 42, rx + 5 + Math.round((innerW - 2) * ratio), panelY + 43, vis.crestColor());
+
+            JadeUi.text(graphics, this.font, String.format("Bích: %.0f%%", ap.getWallProgress()), rx + 4, panelY + 48, innerW, 0xFF76D7EA, false);
             int stressCol = ap.getApertureStress() > 40f ? 0xFFE74C3C : 0xFFA9DFBF;
-            drawScaledText(graphics, String.format("Áp lực: %.0f%%", ap.getApertureStress()), rx + 4, ry + 58, 56, stressCol);
+            JadeUi.text(graphics, this.font, String.format("Áp lực: %.0f%%", ap.getApertureStress()), rx + 4, panelY + 60, innerW, stressCol, false);
             if (ap.getLiquorBuffTicks() > 0) {
-                drawScaledText(graphics, "✦ Tửu Trùng", rx + 4, ry + 70, 56, 0xFFFFD54F);
+                JadeUi.text(graphics, this.font, "✦ Tửu Trùng", rx + 4, panelY + 72, innerW, 0xFFFFD54F, false);
             }
         } else {
-            drawScaledText(graphics, "Phàm Nhân", rx + 4, ry + 24, 56, 0xFF95A5A6);
+            JadeUi.text(graphics, this.font, "Phàm Nhân", rx + 4, panelY + 24, innerW, 0xFF95A5A6, false);
         }
     }
 
@@ -327,63 +361,63 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
         int sphereCy = topPos + ApertureMenu.SPHERE_CENTER_Y;
         int sphereRadius = 46;
 
-        // 1. Quả Cầu Không Khiếu Sống Động + Mặt Cầu Thủy Tinh Phản Quang 3D
+        // Đế tròn đồng phía sau cầu
+        EssenceVisualPalette.drawCircleFilled(graphics, sphereCx, sphereCy, sphereRadius + 4, JadeUi.OUTLINE);
+        EssenceVisualPalette.drawCircleRing(graphics, sphereCx, sphereCy, sphereRadius + 3, 2, JadeUi.BRONZE);
+        // 1. Cầu Không Khiếu sống động + mặt kính 93x93 (tâm pixel 46)
         EssenceVisualPalette.renderApertureSphere(graphics, sphereCx, sphereCy, sphereRadius, ap, animSeconds);
-        RenderSystem.enableBlend();
-        graphics.blit(ORB_GLASS_TEX, sphereCx - sphereRadius, sphereCy - sphereRadius,
-                0, 0, sphereRadius * 2, sphereRadius * 2, 64, 64);
+        JadeUi.blitNative(graphics, JadeUi.ORB_GLASS_SPHERE, sphereCx - sphereRadius, sphereCy - sphereRadius,
+                sphereRadius * 2 + 1, sphereRadius * 2 + 1);
 
-        // 8 Khung Ô Cổ chạm ngọc trong lòng Không Khiếu
+        // 8 ô Cổ trong lòng Không Khiếu
         for (int i = 0; i < ApertureData.GU_SLOTS; i++) {
             int sx = leftPos + ApertureMenu.getGuSlotX(i);
             int sy = topPos + ApertureMenu.getGuSlotY(i);
             ItemStack st = ap.getStoredGu().get(i);
             boolean isVital = !st.isEmpty() && st.getOrDefault(ModDataComponents.GU_INSTANCE, GuInstanceData.DEFAULT_TAMED).vitalGu();
             drawTexturedSlot(graphics, sx, sy, i == selectedGuSlot, isVital);
-            if (isVital) {
-                graphics.drawString(this.font, "★", sx + 11, sy - 1, 0xFFFFD700, true);
-            }
         }
 
-        // 2. Cột Giữa: Cảnh Giới, Tư Chất, Màng Khiếu Bích & 6 Ô Túi Nuôi Tự Động
-        int mx = leftPos + 138;
-        int my = topPos + 24;
-
+        // 2. Đầu bảng: Cảnh Giới & Tư Chất trải ngang cột giữa + cột nút
+        int hx = leftPos + 118;
+        int hw = imageWidth - 10 - 118;
         if (!ap.isAwakened()) {
-            graphics.drawString(this.font, "Chưa Khai Khiếu", mx, my, 0xFFE74C3C, true);
-            drawScaledText(graphics, "Dùng Hy Vọng Cổ hoặc Linh Tuyền", mx, my + 14, 180, 0xFFBDC3C7);
+            graphics.drawString(this.font, "Chưa Khai Khiếu", hx, topPos + 12, 0xFFE74C3C, true);
+            JadeUi.text(graphics, this.font, "Dùng Hy Vọng Cổ hoặc Linh Tuyền", hx, topPos + 24, hw, 0xFFBDC3C7, false);
         } else {
+            var vis = EssenceVisualPalette.getEssenceVisual(ap.getRank(), ap.getEffectiveSubStage());
             String realmLine = Component.translatable(ap.getRank().getTranslationKey()).getString()
                     + " • " + Component.translatable(ap.getSubStage().getTranslationKey()).getString();
-            var vis = EssenceVisualPalette.getEssenceVisual(ap.getRank(), ap.getEffectiveSubStage());
-            drawScaledText(graphics, realmLine, mx, my, 186, vis.crestColor());
+            JadeUi.text(graphics, this.font, realmLine, hx, topPos + 12, hw, vis.crestColor(), true);
 
             String aptLine = Component.translatable(ap.getAptitudeGrade().getTranslationKey()).getString()
-                    + " (" + ap.getAptitudePercent() + "%) | "
+                    + " (" + ap.getAptitudePercent() + "%) • "
                     + Component.translatable(EssenceVisualPalette.getWallMembraneTranslationKey(ap.getSubStage())).getString();
-            drawScaledText(graphics, aptLine, mx, my + 12, 186, 0xFFAED6F1);
+            JadeUi.text(graphics, this.font, aptLine, hx, topPos + 24, hw, 0xFFAED6F1, false);
+        }
+        graphics.fill(hx, topPos + 34, leftPos + imageWidth - 10, topPos + 35, 0x559A7D3A);
 
-            ItemStack sel = ap.getStoredGu().get(selectedGuSlot);
-            if (!sel.isEmpty()) {
-                GuInstanceData inst = sel.getOrDefault(ModDataComponents.GU_INSTANCE, GuInstanceData.DEFAULT_TAMED);
-                drawScaledText(graphics, "Ô #" + (selectedGuSlot + 1) + ": " + sel.getHoverName().getString(), mx, my + 30, 92, 0xFFFFF59D);
-                String hStr = String.format("No %.0f%% | Luyện %.0f%%", inst.hunger(), inst.refinementProgress());
-                drawScaledText(graphics, hStr, mx, my + 42, 92, inst.isWeakened() ? 0xFFE74C3C : 0xFFA9DFBF);
-            } else {
-                drawScaledText(graphics, "Ô #" + (selectedGuSlot + 1) + " (Trống)", mx, my + 30, 92, 0xFF95A5A6);
-                drawScaledText(graphics, "Kéo Cổ vào lòng cầu", mx, my + 42, 92, 0xFF7F8C8D);
-            }
+        // 3. Cột giữa [118..216): Ô Cổ đang chọn + Túi Nuôi
+        int mx = leftPos + 118;
+        int mw = BTN_X - 118 - 6;
+        ItemStack sel = ap.getStoredGu().get(selectedGuSlot);
+        if (!sel.isEmpty()) {
+            GuInstanceData inst = sel.getOrDefault(ModDataComponents.GU_INSTANCE, GuInstanceData.DEFAULT_TAMED);
+            JadeUi.text(graphics, this.font, "#" + (selectedGuSlot + 1) + " " + sel.getHoverName().getString(), mx, topPos + 40, mw, 0xFFFFF59D, false);
+            String hStr = String.format("No %.0f%% • Luyện %.0f%%", inst.hunger(), inst.refinementProgress());
+            JadeUi.text(graphics, this.font, hStr, mx, topPos + 52, mw, inst.isWeakened() ? 0xFFE74C3C : 0xFFA9DFBF, false);
+        } else {
+            JadeUi.text(graphics, this.font, "#" + (selectedGuSlot + 1) + " (Trống)", mx, topPos + 40, mw, 0xFF95A5A6, false);
+            JadeUi.text(graphics, this.font, "Kéo Cổ vào lòng cầu", mx, topPos + 52, mw, 0xFF7F8C8D, false);
         }
 
-        // 6 Ô Túi Nuôi Cổ Tự Động chạm ngọc (3x2)
-        drawScaledText(graphics, "Túi Nuôi Tự Động:", leftPos + ApertureMenu.FEED_GRID_X - 2, topPos + 88, 88, 0xFFF39C12);
+        JadeUi.text(graphics, this.font, "Túi Nuôi Tự Động", mx, topPos + ApertureMenu.FEED_GRID_Y - 12, mw, 0xFFF39C12, false);
         for (int i = 0; i < ApertureData.FEED_POUCH_SLOTS; i++) {
             int col = i % 3;
             int row = i / 3;
-            drawTexturedSlot(graphics,
-                    leftPos + ApertureMenu.FEED_GRID_X + col * 20,
-                    topPos + ApertureMenu.FEED_GRID_Y + row * 20,
-                    false, false);
+            JadeUi.slot18(graphics,
+                    leftPos + ApertureMenu.FEED_GRID_X + col * ApertureMenu.FEED_SPACING,
+                    topPos + ApertureMenu.FEED_GRID_Y + row * ApertureMenu.FEED_SPACING);
         }
     }
 
@@ -391,66 +425,62 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
 
     private void renderRefinementTab(GuiGraphics graphics, Player player, ApertureData ap, int mouseX, int mouseY) {
         List<GuRefinementRecipe> recipes = getClientRecipes();
-        int listX = leftPos + 28;
-        int listY = topPos + 36;
-        int listW = 122;
-        int rowH = 24;
-        int visibleRows = 4;
+        int listX = leftPos + LIST_X;
+        int listY = topPos + LIST_Y;
+        int listH = LIST_ROWS * LIST_ROW_H + 4;
 
-        graphics.drawString(this.font, "Cổ Phương Lục (" + recipes.size() + ")", listX, topPos + 24, 0xFFE6C365, true);
-        graphics.fill(listX, listY, listX + listW, listY + visibleRows * rowH + 4, 0xAA080E15);
-        graphics.renderOutline(listX, listY, listW, visibleRows * rowH + 4, 0xFF6E5A32);
+        JadeUi.text(graphics, this.font, "Cổ Phương Lục (" + recipes.size() + ")", listX, topPos + 11, LIST_W, JadeUi.TEXT_GOLD, true);
+        JadeUi.inset(graphics, listX, listY, LIST_W, listH);
 
-        int maxOffset = Math.max(0, recipes.size() - visibleRows);
+        int maxOffset = Math.max(0, recipes.size() - LIST_ROWS);
         recipeScrollOffset = Math.clamp(recipeScrollOffset, 0, maxOffset);
 
-        for (int row = 0; row < visibleRows; row++) {
+        for (int row = 0; row < LIST_ROWS; row++) {
             int idx = recipeScrollOffset + row;
             if (idx >= recipes.size()) break;
 
             GuRefinementRecipe rec = recipes.get(idx);
             boolean unlocked = !rec.requiresUnlock() || ap.getUnlockedRecipes().contains(rec.id());
             boolean selected = (idx == selectedRecipeIndex);
-            int ry = listY + 2 + row * rowH;
-            boolean hovered = mouseX >= listX + 2 && mouseX < listX + listW - 6 && mouseY >= ry && mouseY < ry + rowH - 2;
+            int ry = listY + 2 + row * LIST_ROW_H;
+            int rw = LIST_W - 8;
+            boolean hovered = mouseX >= listX + 2 && mouseX < listX + 2 + rw && mouseY >= ry && mouseY < ry + LIST_ROW_H - 2;
 
             int bg = selected ? 0xCC1E3548 : (hovered ? 0x99162534 : 0x660E1620);
             int border = selected ? 0xFFFFD700 : 0xFF43586C;
-            graphics.fill(listX + 2, ry, listX + listW - 6, ry + rowH - 2, bg);
-            graphics.renderOutline(listX + 2, ry, listW - 8, rowH - 2, border);
+            graphics.fill(listX + 2, ry, listX + 2 + rw, ry + LIST_ROW_H - 2, bg);
+            graphics.renderOutline(listX + 2, ry, rw, LIST_ROW_H - 2, border);
 
             Item iconItem = unlocked ? BuiltInRegistries.ITEM.get(rec.resultGu()) : ModItems.GU_RECIPE_SCROLL.get();
             graphics.renderItem(new ItemStack(iconItem), listX + 5, ry + 3);
 
             String title = unlocked ? iconItem.getDescription().getString() : "??? Bí Truyền";
-            drawScaledText(graphics, title, listX + 24, ry + 3, 88, unlocked ? 0xFFFFFFFF : 0xFFE74C3C);
+            JadeUi.text(graphics, this.font, title, listX + 24, ry + 3, rw - 24, unlocked ? 0xFFFFFFFF : 0xFFE74C3C, false);
             String rankTag = Component.translatable(rec.minRank().getTranslationKey()).getString();
-            drawScaledText(graphics, rankTag, listX + 24, ry + 13, 88, 0xFF85C1E9);
+            JadeUi.text(graphics, this.font, rankTag, listX + 24, ry + 12, rw - 24, 0xFF85C1E9, false);
         }
 
-        if (recipes.size() > visibleRows) {
-            int trackH = visibleRows * rowH;
-            int thumbH = Math.max(16, trackH * visibleRows / recipes.size());
+        if (recipes.size() > LIST_ROWS) {
+            int trackH = LIST_ROWS * LIST_ROW_H;
+            int thumbH = Math.max(16, trackH * LIST_ROWS / recipes.size());
             int thumbY = listY + 2 + Math.round((trackH - thumbH) * (recipeScrollOffset / (float) maxOffset));
-            graphics.fill(listX + listW - 4, listY + 2, listX + listW - 1, listY + 2 + trackH, 0x66000000);
-            graphics.fill(listX + listW - 4, thumbY, listX + listW - 1, thumbY + thumbH, 0xFFC8A24A);
+            graphics.fill(listX + LIST_W - 5, listY + 2, listX + LIST_W - 2, listY + 2 + trackH, 0x66000000);
+            graphics.fill(listX + LIST_W - 5, thumbY, listX + LIST_W - 2, thumbY + thumbH, 0xFFC8A24A);
         }
 
-        // Bảng Trận Đồ Đỉnh Lô bên phải
-        int dx = leftPos + 156;
-        int dy = topPos + 24;
-        int dw = 172;
-        int dh = 112;
-        graphics.fill(dx, dy, dx + dw, dy + dh, 0x99091119);
-        graphics.renderOutline(dx, dy, dw, dh, 0xFF7D6638);
+        // Bảng Trận Đồ Đỉnh Lô
+        int dx = leftPos + ALTAR_X;
+        int dy = topPos + ALTAR_Y;
+        int dw = ALTAR_W;
+        JadeUi.inset(graphics, dx, dy, dw, ALTAR_H);
 
         if (recipes.isEmpty()) return;
         GuRefinementRecipe rec = recipes.get(Math.clamp(selectedRecipeIndex, 0, recipes.size() - 1));
         boolean unlocked = !rec.requiresUnlock() || ap.getUnlockedRecipes().contains(rec.id());
 
         if (!unlocked) {
-            graphics.drawCenteredString(this.font, "Cổ Phương Chưa Giải Mã", dx + dw / 2, dy + 32, 0xFFE74C3C);
-            drawScaledText(graphics, "Dùng Cổ Phương Trúc Giản hoặc Linh Cơ Cổ", dx + 10, dy + 50, dw - 20, 0xFFBDC3C7);
+            JadeUi.centeredText(graphics, this.font, "Cổ Phương Chưa Giải Mã", dx + dw / 2, dy + 30, dw - 12, 0xFFE74C3C, true);
+            JadeUi.centeredText(graphics, this.font, "Dùng Cổ Phương Trúc Giản hoặc Linh Cơ Cổ", dx + dw / 2, dy + 46, dw - 12, 0xFFBDC3C7, false);
             return;
         }
 
@@ -463,55 +493,70 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
             if (it != Items.AIR) groupedSec.merge(it, 1, Integer::sum);
         }
 
-        drawScaledText(graphics, "Phụ liệu:", dx + 6, dy + 9, 44, 0xFFF9E79F);
+        int secY = dy + 8;
+        JadeUi.text(graphics, this.font, "Phụ liệu:", dx + 6, secY + 4, 42, 0xFFF9E79F, false);
         int secX = dx + 52;
         for (Map.Entry<Item, Integer> e : groupedSec.entrySet()) {
+            if (secX + 17 > dx + dw - 4) break;
             Item secItem = e.getKey();
             int req = e.getValue();
             int have = countItemClient(player, ap, secItem, false);
             boolean enough = have >= req;
-            drawTexturedSlot(graphics, secX, dy + 6, false, enough);
+            drawTexturedSlot(graphics, secX, secY, false, enough);
             ItemStack disp = new ItemStack(secItem, req);
-            graphics.renderItem(disp, secX, dy + 6);
-            graphics.renderItemDecorations(this.font, disp, secX, dy + 6);
-            graphics.drawString(this.font, enough ? "✓" : "✗", secX + 11, dy + 3, enough ? 0xFF2ECC71 : 0xFFE74C3C, true);
-            if (mouseX >= secX && mouseX < secX + 16 && mouseY >= dy + 6 && mouseY < dy + 22) {
+            graphics.renderItem(disp, secX, secY);
+            graphics.renderItemDecorations(this.font, disp, secX, secY);
+            drawCheck(graphics, secX + 12, secY - 3, enough);
+            if (mouseX >= secX && mouseX < secX + 16 && mouseY >= secY && mouseY < secY + 16) {
                 hoveredVirtualItem = disp;
             }
-            secX += 24;
+            secX += 22;
         }
 
         int midY = dy + 34;
         boolean hasPrimary = countItemClient(player, ap, primaryItem, true) >= 1;
-        drawScaledText(graphics, "Chủ Cổ:", dx + 8, midY + 4, 42, 0xFFF9E79F);
+        JadeUi.text(graphics, this.font, "Chủ Cổ:", dx + 6, midY + 4, 42, 0xFFF9E79F, false);
         drawTexturedSlot(graphics, dx + 52, midY, false, hasPrimary);
         ItemStack primStack = new ItemStack(primaryItem);
         graphics.renderItem(primStack, dx + 52, midY);
-        graphics.drawString(this.font, hasPrimary ? "✓" : "✗", dx + 63, midY - 2, hasPrimary ? 0xFF2ECC71 : 0xFFE74C3C, true);
+        drawCheck(graphics, dx + 64, midY - 3, hasPrimary);
         if (mouseX >= dx + 52 && mouseX < dx + 68 && mouseY >= midY && mouseY < midY + 16) {
             hoveredVirtualItem = primStack;
         }
 
-        graphics.drawString(this.font, "══▶", dx + 78, midY + 4, 0xFFFFD700, true);
+        // mũi tên vàng pixel
+        int ax = dx + 76;
+        int ay = midY + 7;
+        graphics.fill(ax, ay, ax + 18, ay + 2, 0xFFFFD700);
+        for (int k = 0; k < 4; k++) {
+            graphics.fill(ax + 17 - k, ay - 3 + k, ax + 18 - k, ay + 5 - k, 0xFFFFD700);
+        }
 
-        drawTexturedSlot(graphics, dx + 106, midY, true, true);
+        drawTexturedSlot(graphics, dx + 102, midY, true, true);
         ItemStack resStack = new ItemStack(resultItem);
-        graphics.renderItem(resStack, dx + 106, midY);
-        if (mouseX >= dx + 106 && mouseX < dx + 122 && mouseY >= midY && mouseY < midY + 16) {
+        graphics.renderItem(resStack, dx + 102, midY);
+        if (mouseX >= dx + 102 && mouseX < dx + 118 && mouseY >= midY && mouseY < midY + 16) {
             hoveredVirtualItem = resStack;
         }
-        drawScaledText(graphics, resultItem.getDescription().getString(), dx + 128, midY + 4, 40, 0xFFFFE082);
+        JadeUi.text(graphics, this.font, resultItem.getDescription().getString(), dx + 124, midY + 4, dw - 124 - 6, 0xFFFFE082, false);
 
         float actualChance = computeClientSuccessChance(player, ap, rec);
         boolean nearAltar = isNearAltarClient(player);
-        String rateLine = String.format("Thành công: %.0f%%%s | Tốn: %.0f CN",
+        String rateLine = String.format("Thành công: %.0f%%%s • Tốn: %.0f CN",
                 actualChance * 100f, nearAltar ? " (+Đỉnh)" : "", rec.essenceCost());
-        drawScaledText(graphics, rateLine, dx + 8, dy + 59, dw - 16, 0xFF76D7EA);
+        JadeUi.text(graphics, this.font, rateLine, dx + 6, dy + 58, dw - 12, 0xFF76D7EA, false);
 
-        String reqLine = String.format("Cần: %s | Phản phệ: %.1f ♥",
+        String reqLine = String.format("Cần: %s • Phản phệ: %.1f ♥",
                 Component.translatable(rec.minRank().getTranslationKey()).getString(),
                 nearAltar ? rec.backlashDamage() * 0.75f : rec.backlashDamage());
-        drawScaledText(graphics, reqLine, dx + 8, dy + 72, dw - 16, 0xFFD7BDE2);
+        JadeUi.text(graphics, this.font, reqLine, dx + 6, dy + 71, dw - 12, 0xFFD7BDE2, false);
+    }
+
+    private void drawCheck(GuiGraphics graphics, int x, int y, boolean ok) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 250);
+        graphics.drawString(this.font, ok ? "✓" : "✗", x, y, ok ? 0xFF2ECC71 : 0xFFE74C3C, true);
+        graphics.pose().popPose();
     }
 
     // ==================== TAB 2: LUẬN ĐẠO SÁT CHIÊU ====================
@@ -519,10 +564,12 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
     private void renderKillerMoveTab(GuiGraphics graphics, Player player, ApertureData ap, float animSeconds, int mouseX, int mouseY) {
         int arrayCx = leftPos + ApertureMenu.SPHERE_CENTER_X;
         int arrayCy = topPos + ApertureMenu.SPHERE_CENTER_Y;
-        int arrayRadius = 44;
+        int arrayRadius = 46;
 
-        EssenceVisualPalette.drawCircleFilled(graphics, arrayCx, arrayCy, arrayRadius, 0xCC090F18);
-        EssenceVisualPalette.drawCircleRing(graphics, arrayCx, arrayCy, arrayRadius, 2, 0xFFC8A24A);
+        EssenceVisualPalette.drawCircleFilled(graphics, arrayCx, arrayCy, arrayRadius + 4, JadeUi.OUTLINE);
+        EssenceVisualPalette.drawCircleRing(graphics, arrayCx, arrayCy, arrayRadius + 3, 2, JadeUi.BRONZE);
+        EssenceVisualPalette.drawCircleFilled(graphics, arrayCx, arrayCy, arrayRadius, 0xFF0A1418);
+        EssenceVisualPalette.drawCircleRing(graphics, arrayCx, arrayCy, arrayRadius, 1, 0xFFC8A24A);
         EssenceVisualPalette.drawCircleRing(graphics, arrayCx, arrayCy, 20, 1, 0x665DADE2);
 
         int coreCenterX = leftPos + ApertureMenu.getGuSlotX(selectedGuSlot) + 8;
@@ -550,53 +597,53 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
                     hoveredVirtualItem = st;
                 }
             }
-            if (isCore) {
-                graphics.drawString(this.font, "C", sx + 11, sy - 1, 0xFFFFD700, true);
-            } else if (isSupport) {
-                graphics.drawString(this.font, "P", sx + 11, sy - 1, 0xFF2ECC71, true);
+            if (isCore || isSupport) {
+                graphics.pose().pushPose();
+                graphics.pose().translate(0, 0, 250);
+                graphics.drawString(this.font, isCore ? "C" : "P", sx + 11, sy - 2, isCore ? 0xFFFFD700 : 0xFF2ECC71, true);
+                graphics.pose().popPose();
             }
         }
 
-        int rx = leftPos + 142;
-        int ry = topPos + 24;
-        drawScaledText(graphics, "Chuột trái: Cốt Lõi [C] | Chuột phải: Phụ Cổ [P]", rx, ry, 184, 0xFFF9E79F);
+        int rx = leftPos + KM_X;
+        int ry = topPos + 12;
+        JadeUi.text(graphics, this.font, "Trái: Cốt Lõi [C] • Phải: Phụ Cổ [P]", rx, ry, KM_W, 0xFFF9E79F, false);
 
         String previewText = previewSelectedKillerMove(player, ap);
-        drawScaledText(graphics, previewText, rx, ry + 13, 184, 0xFF76D7EA);
+        JadeUi.text(graphics, this.font, previewText, rx, ry + 13, KM_W, 0xFF76D7EA, false);
 
         int supCount = countValidSelectedSupports(ap);
         String stressPreview = String.format("Áp lực mỗi lần tung: +%.1f%%", supCount > 0 ? (6.0f + supCount * 4.5f) : 0.0f);
-        drawScaledText(graphics, stressPreview, rx, ry + 26, 184, 0xFFD7BDE2);
+        JadeUi.text(graphics, this.font, stressPreview, rx, ry + 26, KM_W, 0xFFD7BDE2, false);
 
-        drawScaledText(graphics, "Sát Chiêu Đã Lưu (Nhấp chọn | [R] tung | Giữ [B] Luân Bàn):", rx, topPos + 85, 184, 0xFFE6C365);
+        JadeUi.text(graphics, this.font, "Sát Chiêu Đã Lưu ([R] tung • Giữ [B] Luân Bàn)", rx, topPos + 76, KM_W, JadeUi.TEXT_GOLD, false);
         List<AssembledKillerMove> moves = ap.getKillerMoves();
         if (moves.isEmpty()) {
-            drawScaledText(graphics, "(Trống — Chọn 1 [C] + 1..4 [P] rồi bấm Kết Hợp)", rx + 2, topPos + 99, 180, 0xFF95A5A6);
+            JadeUi.text(graphics, this.font, "(Trống — chọn 1 [C] + 1..4 [P] rồi Kết Hợp)", rx, topPos + KM_LIST_Y + 2, KM_W, 0xFF95A5A6, false);
         } else {
             for (int idx = 0; idx < moves.size(); idx++) {
                 AssembledKillerMove m = moves.get(idx);
-                int my = topPos + 96 + idx * 14;
+                int my = topPos + KM_LIST_Y + idx * KM_ROW_STEP;
                 boolean active = (idx == ap.getSelectedKillerMoveIndex());
-                graphics.fill(rx, my, rx + 166, my + 13, active ? 0xBB1F3A4D : 0x77101822);
-                graphics.renderOutline(rx, my, 166, 13, active ? 0xFFFFD700 : 0xFF3E5062);
+                graphics.fill(rx, my, rx + KM_ROW_W, my + KM_ROW_H, active ? 0xBB1F3A4D : 0x77101822);
+                graphics.renderOutline(rx, my, KM_ROW_W, KM_ROW_H, active ? 0xFFFFD700 : 0xFF3E5062);
 
                 String nm = (active ? "▶ " : "  ") + (m.matchedRecipeId() != null
                         ? Component.translatable(m.displayName()).getString()
                         : m.displayName());
-                drawScaledText(graphics, nm, rx + 3, my + 3, 158, active ? 0xFFFFE082 : 0xFFD0D3D4);
+                JadeUi.text(graphics, this.font, nm, rx + 3, my + 2, KM_ROW_W - 6, active ? 0xFFFFE082 : 0xFFD0D3D4, false);
 
-                int delX = rx + 168;
-                boolean delHover = mouseX >= delX && mouseX < delX + 14 && mouseY >= my && mouseY < my + 13;
-                graphics.fill(delX, my, delX + 14, my + 13, delHover ? 0xCC922B21 : 0x882C1618);
-                graphics.renderOutline(delX, my, 14, 13, 0xFFE74C3C);
+                int delX = rx + KM_ROW_W + 4;
+                boolean delHover = mouseX >= delX && mouseX < delX + 14 && mouseY >= my && mouseY < my + KM_ROW_H;
+                graphics.fill(delX, my, delX + 14, my + KM_ROW_H, delHover ? 0xCC922B21 : 0x882C1618);
+                graphics.renderOutline(delX, my, 14, KM_ROW_H, 0xFFE74C3C);
                 graphics.drawCenteredString(this.font, "×", delX + 7, my + 2, 0xFFFFFFFF);
             }
         }
     }
 
     private void drawTexturedSlot(GuiGraphics graphics, int itemX, int itemY, boolean selected, boolean goldHighlight) {
-        RenderSystem.enableBlend();
-        graphics.blit(SLOT_TEX, itemX - 1, itemY - 1, 0, 0, 18, 18, 24, 24);
+        JadeUi.slot18(graphics, itemX, itemY);
         if (goldHighlight) {
             graphics.renderOutline(itemX - 1, itemY - 1, 18, 18, 0xFFFFD700);
         } else if (selected) {
@@ -607,14 +654,10 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
     private void renderCustomButtons(GuiGraphics graphics, int mouseX, int mouseY) {
         for (CustomButtonRect btn : actionButtons) {
             boolean hovered = btn.contains(mouseX, mouseY);
-            RenderSystem.enableBlend();
-            graphics.blit(BANNER_TEX, btn.x(), btn.y(), 0, 0, btn.w(), btn.h(), 160, 38);
-            int border = btn.goldenGlow()
-                    ? (hovered ? 0xFFFFF176 : 0xFFFFD700)
-                    : (hovered ? 0xFF76D7EA : 0xFFA68942);
-            graphics.renderOutline(btn.x(), btn.y(), btn.w(), btn.h(), border);
-            drawScaledCenteredText(graphics, btn.label().getString(), btn.x() + btn.w() / 2, btn.y() + 6, btn.w() - 10,
-                    hovered ? 0xFFFFFFFF : (btn.goldenGlow() ? 0xFFFFE082 : 0xFFE5E8E8));
+            JadeUi.plaque(graphics, btn.x(), btn.y(), btn.w(), btn.h(), btn.goldenGlow(), hovered);
+            int textY = btn.y() + (btn.h() - 8) / 2;
+            JadeUi.centeredText(graphics, this.font, btn.label().getString(), btn.x() + btn.w() / 2, textY, btn.w() - 10,
+                    hovered ? 0xFFFFFFFF : (btn.goldenGlow() ? 0xFFFFE082 : 0xFFE5E8E8), true);
 
             if (hovered && btn.tooltip() != null && !btn.tooltip().isEmpty()) {
                 hoveredCustomTooltip = btn.tooltip();
@@ -639,14 +682,28 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 0xFFC8A24A, false);
+        if (menu.getActiveTab() == 0 && this.minecraft != null && this.minecraft.player != null) {
+            ApertureData ap = ModAttachments.getAperture(this.minecraft.player);
+            for (int i = 0; i < ApertureData.GU_SLOTS; i++) {
+                ItemStack st = ap.getStoredGu().get(i);
+                if (!st.isEmpty() && st.getOrDefault(ModDataComponents.GU_INSTANCE, GuInstanceData.DEFAULT_TAMED).vitalGu()) {
+                    int sx = ApertureMenu.getGuSlotX(i);
+                    int sy = ApertureMenu.getGuSlotY(i);
+                    graphics.pose().pushPose();
+                    graphics.pose().translate(0.0f, 0.0f, 250.0f);
+                    graphics.drawString(this.font, "★", sx + 10, sy - 2, 0xFFFFD700, true);
+                    graphics.pose().popPose();
+                }
+            }
+        }
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         for (int i = 0; i < 3; i++) {
-            int tx = leftPos + 28 + i * 80;
-            int ty = (i == menu.getActiveTab()) ? topPos - 18 : topPos - 15;
-            if (mouseX >= tx && mouseX < tx + 76 && mouseY >= ty && mouseY < topPos + 1) {
+            int tx = leftPos + TAB_X0 + i * TAB_STEP;
+            int ty = tabY(i);
+            if (mouseX >= tx && mouseX < tx + TAB_W && mouseY >= ty && mouseY < topPos) {
                 switchTab(i);
                 return true;
             }
@@ -671,13 +728,13 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
             }
         } else if (tab == 1) {
             List<GuRefinementRecipe> recipes = getClientRecipes();
-            int listX = leftPos + 30;
-            int listY = topPos + 38;
-            for (int row = 0; row < 4; row++) {
+            int listX = leftPos + LIST_X + 2;
+            int listY = topPos + LIST_Y + 2;
+            for (int row = 0; row < LIST_ROWS; row++) {
                 int idx = recipeScrollOffset + row;
                 if (idx >= recipes.size()) break;
-                int ry = listY + row * 24;
-                if (mouseX >= listX && mouseX < listX + 114 && mouseY >= ry && mouseY < ry + 22) {
+                int ry = listY + row * LIST_ROW_H;
+                if (mouseX >= listX && mouseX < listX + LIST_W - 8 && mouseY >= ry && mouseY < ry + LIST_ROW_H - 2) {
                     selectedRecipeIndex = idx;
                     return true;
                 }
@@ -702,14 +759,14 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
             Player p = Minecraft.getInstance().player;
             if (p != null) {
                 ApertureData ap = ModAttachments.getAperture(p);
-                int rx = leftPos + 142;
+                int rx = leftPos + KM_X;
                 for (int idx = 0; idx < ap.getKillerMoves().size(); idx++) {
-                    int my = topPos + 96 + idx * 14;
-                    if (mouseX >= rx && mouseX < rx + 166 && mouseY >= my && mouseY < my + 13) {
+                    int my = topPos + KM_LIST_Y + idx * KM_ROW_STEP;
+                    if (mouseX >= rx && mouseX < rx + KM_ROW_W && mouseY >= my && mouseY < my + KM_ROW_H) {
                         sendAction(ApertureActionPayload.ACTION_SELECT_KILLER_MOVE, idx, 0, Optional.empty());
                         return true;
                     }
-                    if (mouseX >= rx + 168 && mouseX < rx + 182 && mouseY >= my && mouseY < my + 13) {
+                    if (mouseX >= rx + KM_ROW_W + 4 && mouseX < rx + KM_ROW_W + 18 && mouseY >= my && mouseY < my + KM_ROW_H) {
                         sendAction(ApertureActionPayload.ACTION_DELETE_KILLER_MOVE, idx, 0, Optional.empty());
                         return true;
                     }
@@ -724,39 +781,11 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (menu.getActiveTab() == 1) {
             List<GuRefinementRecipe> recipes = getClientRecipes();
-            int maxOffset = Math.max(0, recipes.size() - 4);
+            int maxOffset = Math.max(0, recipes.size() - LIST_ROWS);
             recipeScrollOffset = Math.clamp(recipeScrollOffset - (int) Math.signum(scrollY), 0, maxOffset);
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
-    }
-
-    private void drawScaledText(GuiGraphics graphics, String text, int x, int y, int maxWidth, int color) {
-        int textWidth = this.font.width(text);
-        if (textWidth <= maxWidth || maxWidth <= 0) {
-            graphics.drawString(this.font, text, x, y, color, false);
-        } else {
-            float scale = maxWidth / (float) textWidth;
-            graphics.pose().pushPose();
-            graphics.pose().translate(x, y + (1.0f - scale) * 4.0f, 0);
-            graphics.pose().scale(scale, scale, 1.0f);
-            graphics.drawString(this.font, text, 0, 0, color, false);
-            graphics.pose().popPose();
-        }
-    }
-
-    private void drawScaledCenteredText(GuiGraphics graphics, String text, int centerX, int y, int maxWidth, int color) {
-        int textWidth = this.font.width(text);
-        if (textWidth <= maxWidth || maxWidth <= 0) {
-            graphics.drawString(this.font, text, centerX - textWidth / 2, y, color, true);
-        } else {
-            float scale = maxWidth / (float) textWidth;
-            graphics.pose().pushPose();
-            graphics.pose().translate(centerX - (textWidth * scale) / 2.0f, y + (1.0f - scale) * 4.0f, 0);
-            graphics.pose().scale(scale, scale, 1.0f);
-            graphics.drawString(this.font, text, 0, 0, color, true);
-            graphics.pose().popPose();
-        }
     }
 
     private static void drawEnergyLine(GuiGraphics graphics, int x1, int y1, int x2, int y2, int color) {
