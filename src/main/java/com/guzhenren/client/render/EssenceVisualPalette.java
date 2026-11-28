@@ -74,8 +74,22 @@ public final class EssenceVisualPalette {
         };
     }
 
+    private static final java.util.Map<Integer, int[]> HALF_SPAN_CACHE = new java.util.HashMap<>();
+
+    private static int[] halfSpans(int radius) {
+        return HALF_SPAN_CACHE.computeIfAbsent(radius, r -> {
+            int[] arr = new int[r + 1];
+            int r2 = r * r;
+            for (int i = 0; i <= r; i++) {
+                arr[i] = (int) Math.floor(Math.sqrt(r2 - i * i));
+            }
+            return arr;
+        });
+    }
+
     /**
      * Vẽ Quả Cầu Không Khiếu Sống Động (dùng chung cho cả Màn hình Nội Thị [K] và Mini Orb trên HUD).
+     * Đã tối ưu bằng bảng tra bán kính tiền tính (không gọi Math.sqrt mỗi frame) và gộp cột vẽ bầu trời/sóng.
      */
     public static void renderFluidOrbCore(
             GuiGraphics graphics,
@@ -90,6 +104,7 @@ public final class EssenceVisualPalette {
             return;
         }
 
+        int[] spans = halfSpans(radius);
         EssenceVisual visual = getEssenceVisual(ap.getRank(), ap.getEffectiveSubStage());
         float maxEss = Math.max(1.0f, ap.getMaxEssence());
         float essRatio = Math.clamp(ap.getCurrentEssence() / maxEss, 0.0f, 1.0f);
@@ -102,59 +117,67 @@ public final class EssenceVisualPalette {
         int aptitudeCeilingY = bottomY - Math.round(diameter * aptitudeHeightFraction);
         float baseSeaTopY = bottomY - (diameter * seaFillFraction);
 
-        for (int dy = -radius; dy <= radius; dy++) {
-            int py = centerY + dy;
-            int halfSpan = (int) Math.floor(Math.sqrt(radius * radius - dy * dy));
-            int leftX = centerX - halfSpan;
-            int rightX = centerX + halfSpan;
+        boolean hasSea = seaFillFraction > 0.01f;
+        float waveAmp = radius >= 30 ? 2.4f : 1.2f;
+        float freq1 = radius >= 30 ? 0.14f : 0.24f;
+        float freq2 = radius >= 30 ? 0.21f : 0.35f;
+        int crestColor = ap.getLiquorBuffTicks() > 0 ? 0xFFFFE082 : visual.crestColor();
 
-            int skyColor = dy < 0 ? 0xEE080E17 : 0xF00D1623;
-            graphics.fill(leftX, py, rightX + 1, py + 1, skyColor);
+        // Một lượt quét theo cột: vẽ cả bầu trời (trên sóng) và sóng Chân Nguyên (dưới sóng) -> giảm gần một nửa draw-call
+        for (int dx = -radius; dx <= radius; dx++) {
+            int px = centerX + dx;
+            int maxDy = spans[Math.abs(dx)];
+            int colTop = centerY - maxDy;
+            int colBottom = centerY + maxDy;
 
-            if (py == aptitudeCeilingY && radius >= 24) {
-                for (int sx = leftX + 3; sx < rightX - 3; sx += 5) {
-                    graphics.fill(sx, py, Math.min(sx + 3, rightX - 2), py + 1, 0x66F7DC6F);
+            if (!hasSea) {
+                graphics.fill(px, colTop, px + 1, colBottom + 1, 0xEE0A111C);
+                continue;
+            }
+
+            float wave1 = Mth.sin(dx * freq1 + animSeconds * 3.1f) * waveAmp;
+            float wave2 = Mth.cos(dx * freq2 - animSeconds * 2.3f) * (waveAmp * 0.65f);
+
+            int backWaveY = Math.clamp(Math.round(baseSeaTopY + wave2 - 1.5f), colTop, colBottom);
+            int frontWaveY = Math.clamp(Math.round(baseSeaTopY + wave1), colTop, colBottom);
+            int highestWaveY = Math.min(backWaveY, frontWaveY);
+
+            if (colTop < highestWaveY) {
+                graphics.fill(px, colTop, px + 1, highestWaveY, 0xEE09101A);
+            }
+            if (backWaveY < frontWaveY) {
+                graphics.fill(px, backWaveY, px + 1, frontWaveY, visual.deepColor());
+            }
+            if (frontWaveY <= colBottom) {
+                int midDepthY = (frontWaveY + colBottom) / 2;
+                graphics.fill(px, frontWaveY, px + 1, Math.min(colBottom + 1, frontWaveY + 2), crestColor);
+                if (frontWaveY + 2 < midDepthY) {
+                    graphics.fill(px, frontWaveY + 2, px + 1, midDepthY, visual.bodyColor());
+                }
+                if (midDepthY <= colBottom) {
+                    graphics.fill(px, Math.max(frontWaveY + 2, midDepthY), px + 1, colBottom + 1, visual.deepColor());
                 }
             }
         }
 
-        if (seaFillFraction > 0.01f) {
-            float waveAmp = radius >= 30 ? 2.4f : 1.2f;
-            float freq1 = radius >= 30 ? 0.14f : 0.24f;
-            float freq2 = radius >= 30 ? 0.21f : 0.35f;
-
-            for (int dx = -radius + 1; dx <= radius - 1; dx++) {
-                int px = centerX + dx;
-                int maxDy = (int) Math.floor(Math.sqrt(radius * radius - dx * dx));
-                int colBottom = centerY + maxDy;
-                int colTopLimit = centerY - maxDy;
-
-                float wave1 = Mth.sin(dx * freq1 + animSeconds * 3.1f) * waveAmp;
-                float wave2 = Mth.cos(dx * freq2 - animSeconds * 2.3f) * (waveAmp * 0.65f);
-
-                int backWaveY = Math.clamp(Math.round(baseSeaTopY + wave2 - 1.5f), colTopLimit, colBottom);
-                int frontWaveY = Math.clamp(Math.round(baseSeaTopY + wave1), colTopLimit, colBottom);
-
-                if (backWaveY < colBottom) {
-                    graphics.fill(px, backWaveY, px + 1, colBottom + 1, visual.deepColor());
-                }
-                if (frontWaveY < colBottom) {
-                    int midDepthY = (frontWaveY + colBottom) / 2;
-                    graphics.fill(px, frontWaveY, px + 1, Math.max(frontWaveY + 1, midDepthY), visual.bodyColor());
-                    if (midDepthY < colBottom) {
-                        graphics.fill(px, midDepthY, px + 1, colBottom + 1, visual.deepColor());
-                    }
-                    int crestColor = ap.getLiquorBuffTicks() > 0 ? 0xFFFFE082 : visual.crestColor();
-                    graphics.fill(px, frontWaveY, px + 1, Math.min(colBottom + 1, frontWaveY + 2), crestColor);
-                }
+        // Vạch đứt nét đánh dấu giới hạn tư chất trên nền trời cầu lớn
+        if (radius >= 24 && aptitudeCeilingY >= topY + 2 && aptitudeCeilingY <= bottomY - 2) {
+            int halfSpan = spans[Math.abs(aptitudeCeilingY - centerY)];
+            int leftX = centerX - halfSpan;
+            int rightX = centerX + halfSpan;
+            for (int sx = leftX + 3; sx < rightX - 3; sx += 5) {
+                graphics.fill(sx, aptitudeCeilingY, Math.min(sx + 3, rightX - 2), aptitudeCeilingY + 1, 0x66F7DC6F);
             }
+        }
 
+        if (hasSea) {
             int bubbleCount = radius >= 30 ? 6 : 3;
+            int innerR2 = (radius - 3) * (radius - 3);
             for (int b = 0; b < bubbleCount; b++) {
                 float cycle = (animSeconds * 0.45f + b * 0.19f) % 1.0f;
                 int bx = centerX + Math.round(Mth.sin(b * 2.1f + animSeconds) * (radius * 0.55f));
                 int by = Math.round(Mth.lerp(cycle, bottomY - 4, Math.max(topY + 4, baseSeaTopY + 2)));
-                if ((bx - centerX) * (bx - centerX) + (by - centerY) * (by - centerY) < (radius - 3) * (radius - 3)) {
+                if ((bx - centerX) * (bx - centerX) + (by - centerY) * (by - centerY) < innerR2) {
                     graphics.fill(bx, by, bx + 2, by + 2, visual.crestColor());
                 }
             }

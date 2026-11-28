@@ -50,18 +50,27 @@ public final class ApertureEventHandler {
             ModItems.WOLF_ENSLAVEMENT_GU
     );
 
+    private static final java.util.Map<java.util.UUID, Boolean> NEAR_SPRING_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
     private ApertureEventHandler() {}
 
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            com.guzhenren.content.gu.GuActionEngine.reapplyBodyModifiers(serverPlayer);
             ModNetworking.syncAperture(serverPlayer);
         }
     }
 
     @SubscribeEvent
+    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        NEAR_SPRING_CACHE.remove(event.getEntity().getUUID());
+    }
+
+    @SubscribeEvent
     public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            com.guzhenren.content.gu.GuActionEngine.reapplyBodyModifiers(serverPlayer);
             ModNetworking.syncAperture(serverPlayer);
         }
     }
@@ -69,6 +78,7 @@ public final class ApertureEventHandler {
     @SubscribeEvent
     public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            NEAR_SPRING_CACHE.remove(serverPlayer.getUUID());
             ModNetworking.syncAperture(serverPlayer);
         }
     }
@@ -85,18 +95,27 @@ public final class ApertureEventHandler {
 
         long gameTime = player.level().getGameTime();
 
+        // Cập nhật cache gần Linh Tuyền mỗi 60 ticks (3 giây) bằng MutableBlockPos (zero-allocation)
+        if (gameTime % 60L == 0L) {
+            NEAR_SPRING_CACHE.put(player.getUUID(), scanNearSpiritSpring(player));
+        }
+
         // 1. Mỗi 20 ticks (1 giây): Hồi phục Chân Nguyên Hải & kiểm tra Áp lực Không Khiếu
         if (gameTime % 20L == 0L) {
             boolean dirty = false;
             float maxEssence = aperture.getMaxEssence();
             if (aperture.getCurrentEssence() < maxEssence) {
-                float baseRegen = 0.65f * aperture.getAptitudeGrade().getRegenMultiplier();
-                if (isNearSpiritSpring(player)) {
+                float baseRegen = 0.65f * aperture.getAptitudeGrade().getRegenMultiplier()
+                        * com.guzhenren.config.GuZhenRenConfig.essenceRegenMult();
+                if (NEAR_SPRING_CACHE.getOrDefault(player.getUUID(), false)) {
                     baseRegen *= 3.5f;
                 }
                 for (ItemStack s : aperture.getStoredGu()) {
                     if (s.is(ModItems.HEAVENLY_ESSENCE_TREASURE_LOTUS.get())) {
-                        baseRegen += 2.5f;
+                        GuInstanceData inst = s.getOrDefault(ModDataComponents.GU_INSTANCE, GuInstanceData.DEFAULT_TAMED);
+                        if (inst.isFullyRefined() && !inst.isWeakened()) {
+                            baseRegen += 2.5f * com.guzhenren.config.GuZhenRenConfig.essenceRegenMult();
+                        }
                         break;
                     }
                 }
@@ -140,6 +159,8 @@ public final class ApertureEventHandler {
     }
 
     public static boolean tickGuHungerAndAutoFeed(ServerPlayer player, ApertureData aperture) {
+        float hungerMult = com.guzhenren.config.GuZhenRenConfig.hungerDecayMult();
+        if (hungerMult <= 0.0001f) return false;
         boolean anyChanged = false;
         for (int i = 0; i < ApertureData.GU_SLOTS; i++) {
             ItemStack stack = aperture.getStoredGu().get(i);
@@ -147,8 +168,7 @@ public final class ApertureEventHandler {
 
             Optional<GuDefinition> defOpt = ModDatapackRegistries.findGuDefinition(player.registryAccess(), guItem);
             float decayPerDay = defOpt.map(GuDefinition::hungerDecayPerDay).orElse(24.0f);
-            // 1 ngày Minecraft = 24000 ticks -> mỗi 200 ticks giảm 1/120 của decayPerDay
-            float decayStep = Math.max(0.15f, decayPerDay / 120.0f);
+            float decayStep = Math.max(0.15f, (decayPerDay / 120.0f) * hungerMult);
 
             GuInstanceData inst = stack.getOrDefault(ModDataComponents.GU_INSTANCE, GuInstanceData.DEFAULT_TAMED);
             GuInstanceData decayed = inst.withHungerDecay(decayStep, 200);
@@ -253,12 +273,18 @@ public final class ApertureEventHandler {
         return player.getMainHandItem().getItem() instanceof GuWormItem handGu && handGu.getDefaultPath() == GuPath.BLOOD;
     }
 
-    private static boolean isNearSpiritSpring(ServerPlayer player) {
+    private static boolean scanNearSpiritSpring(ServerPlayer player) {
         BlockPos center = player.blockPosition();
         ServerLevel level = player.serverLevel();
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-5, -3, -5), center.offset(5, 3, 5))) {
-            if (level.getBlockState(pos).is(ModBlocks.SPIRIT_SPRING.get())) {
-                return true;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dy = -3; dy <= 3; dy++) {
+                for (int dz = -5; dz <= 5; dz++) {
+                    cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    if (level.getBlockState(cursor).is(ModBlocks.SPIRIT_SPRING.get())) {
+                        return true;
+                    }
+                }
             }
         }
         return false;

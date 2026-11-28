@@ -275,5 +275,9 @@
   "item.guzhenren.golden_bell_shield_gu": "Golden Bell Shield Gu (Rank 4)",
   "item.guzhenren.fixed_immortal_star_gu": "Fixed Starlight Gu (Rank 5)",
   "item.guzhenren.dragon_fire_gu": "Dragon Fire Gu (Rank 4)",
-  "item.guzhenren.blizzard_core_gu": "Blizzard Core Gu (Rank 5)"
+  "item.guzhenren.blizzard_core_gu": "Blizzard Core Gu (Rank 5)",
+  "message.guzhenren.primeval_stone_assisted": "Automatically drew %s Primeval Stone(s) to assist essence refinement!",
+  "tooltip.guzhenren.star_anchor_hint": "Sneak + Use: Set Star Anchor • Use: Teleport back to anchor",
+  "tooltip.guzhenren.curios_passive_hint": "Equip in Curios (Charm/Belt) at 100% refinement for passive bonus",
+  "jade.guzhenren.beast_king_parasite": "Parasitic Gu: %s (Guaranteed drop on defeat)"
 }

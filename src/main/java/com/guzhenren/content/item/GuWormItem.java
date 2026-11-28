@@ -172,6 +172,11 @@ public class GuWormItem extends Item {
             tooltipComponents.add(Component.translatable("tooltip.guzhenren.wild_unrefined",
                     String.format("%.0f%%", inst.refinementProgress())).withStyle(ChatFormatting.LIGHT_PURPLE));
         }
+        if ("star_anchor_teleport".equals(defaultActionType)) {
+            tooltipComponents.add(Component.translatable("tooltip.guzhenren.star_anchor_hint").withStyle(ChatFormatting.GOLD));
+        } else if ("treasure_lotus_bloom".equals(defaultActionType) || "flower_bag_blessing".equals(defaultActionType)) {
+            tooltipComponents.add(Component.translatable("tooltip.guzhenren.curios_passive_hint").withStyle(ChatFormatting.YELLOW));
+        }
         tooltipComponents.add(Component.translatable("tooltip.guzhenren.store_hint").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

@@ -48,6 +48,7 @@ public class ApertureData implements INBTSerializable<CompoundTag> {
     private final NonNullList<ItemStack> storedGu = NonNullList.withSize(GU_SLOTS, ItemStack.EMPTY);
     private final NonNullList<ItemStack> feedPouch = NonNullList.withSize(FEED_POUCH_SLOTS, ItemStack.EMPTY);
     private final Set<ResourceLocation> unlockedRecipes = new HashSet<>();
+    private final Set<String> imprintedBodyModifiers = new HashSet<>();
     private final List<AssembledKillerMove> killerMoves = new ArrayList<>();
     private int selectedKillerMoveIndex = 0;
 
@@ -455,6 +456,12 @@ public class ApertureData implements INBTSerializable<CompoundTag> {
         }
         tag.put("UnlockedRecipes", recipeList);
 
+        ListTag bodyModList = new ListTag();
+        for (String mod : imprintedBodyModifiers) {
+            bodyModList.add(StringTag.valueOf(mod));
+        }
+        tag.put("ImprintedBodyModifiers", bodyModList);
+
         ListTag moveList = new ListTag();
         for (AssembledKillerMove move : killerMoves) {
             moveList.add(move.save());
@@ -463,6 +470,18 @@ public class ApertureData implements INBTSerializable<CompoundTag> {
         tag.putInt("SelectedKillerMove", selectedKillerMoveIndex);
 
         return tag;
+    }
+
+    public boolean hasBodyModifier(String id) {
+        return imprintedBodyModifiers.contains(id);
+    }
+
+    public void addBodyModifier(String id) {
+        imprintedBodyModifiers.add(id);
+    }
+
+    public Set<String> getImprintedBodyModifiers() {
+        return Collections.unmodifiableSet(imprintedBodyModifiers);
     }
 
     @Override
@@ -511,6 +530,14 @@ public class ApertureData implements INBTSerializable<CompoundTag> {
             for (int i = 0; i < list.size(); i++) {
                 ResourceLocation rl = ResourceLocation.tryParse(list.getString(i));
                 if (rl != null) unlockedRecipes.add(rl);
+            }
+        }
+
+        imprintedBodyModifiers.clear();
+        if (tag.contains("ImprintedBodyModifiers", Tag.TAG_LIST)) {
+            ListTag list = tag.getList("ImprintedBodyModifiers", Tag.TAG_STRING);
+            for (int i = 0; i < list.size(); i++) {
+                imprintedBodyModifiers.add(list.getString(i));
             }
         }
 

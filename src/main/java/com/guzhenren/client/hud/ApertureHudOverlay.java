@@ -100,6 +100,13 @@ public final class ApertureHudOverlay {
         // 4. Khung Song Long 53x53 (tâm pixel 26)
         JadeUi.blitNative(graphics, JadeUi.MEDALLION, HUD_X, HUD_Y, JadeUi.MEDALLION_SIZE, JadeUi.MEDALLION_SIZE);
 
+        // Cảnh báo Áp Lực Không Khiếu cao (>45%): viền đỏ nhấp nháy nhẹ quanh Medallion
+        if (ap.getApertureStress() >= 45.0f) {
+            int pulseAlpha = 110 + Math.round((float) Math.sin(animSeconds * 6.0f) * 90.0f);
+            int warnCol = (Math.clamp(pulseAlpha, 50, 230) << 24) | 0xE74C3C;
+            EssenceVisualPalette.drawCircleRing(graphics, orbCx, orbCy, half + 1, 1, warnCol);
+        }
+
         // Con số Chân Nguyên ngay tâm cầu
         String essNum = String.format("%.0f", ap.getCurrentEssence());
         graphics.drawCenteredString(font, essNum, orbCx + 1, orbCy - 3, 0xFFFFFFFF);
@@ -107,6 +114,7 @@ public final class ApertureHudOverlay {
         // 5. Cụm 4 ô Cổ Trùng 22x22 (item ở +3,+3)
         int slotStartX = bannerX + 10;
         int slotY = bannerY + bannerH + 3;
+        boolean blinkOn = ((int) (animSeconds * 3.0f) % 2) == 0;
         for (int i = 0; i < 4; i++) {
             int sx = slotStartX + i * 24;
             JadeUi.blitNative(graphics, JadeUi.SLOT_22, sx, slotY, 22, 22);
@@ -126,13 +134,16 @@ public final class ApertureHudOverlay {
                     graphics.fill(sx + 3, slotY + 19 - cdH, sx + 19, slotY + 19, 0x88AED6F1);
                 }
 
-                // Thanh Độ No 1px ở hàng trong cùng phía dưới ô
+                // Thanh Độ No 1px ở hàng trong cùng phía dưới ô + chấm đỏ nhấp nháy khi sắp chết đói (<30%)
                 int barW = Math.round(16 * Math.clamp(inst.hunger() / 100.0f, 0f, 1f));
                 int hCol = inst.hunger() < 30f ? 0xFFE74C3C : (inst.hunger() < 65f ? 0xFFF1C40F : 0xFF2ECC71);
                 graphics.pose().pushPose();
                 graphics.pose().translate(0.0f, 0.0f, 200.0f);
                 graphics.fill(sx + 3, slotY + 18, sx + 19, slotY + 19, 0xFF000000);
                 graphics.fill(sx + 3, slotY + 18, sx + 3 + barW, slotY + 19, hCol);
+                if (inst.hunger() < 30f && blinkOn) {
+                    graphics.fill(sx + 2, slotY + 2, sx + 5, slotY + 5, 0xFFFF3B30);
+                }
                 graphics.pose().popPose();
             }
 
@@ -143,17 +154,32 @@ public final class ApertureHudOverlay {
             graphics.pose().popPose();
         }
 
-        // 6. Dòng thông báo Đột Phá hoặc Sát Chiêu gọn nhẹ ngay dưới 4 ô kỹ năng
-        int subInfoY = slotY + 26;
+        // 6. Dòng thông báo Đột Phá / Sát Chiêu + Buff Tửu Trùng & Cảnh báo Áp Lực gọn nhẹ
+        int subInfoY = slotY + 25;
+        StringBuilder statusLine = new StringBuilder();
+        int statusColor = 0xFFFFE082;
         if (wallRatio >= 0.999f) {
-            graphics.drawString(font, Component.translatable("hud.guzhenren.ready_breakthrough"), slotStartX, subInfoY, 0xFFFFD700, true);
+            statusLine.append(Component.translatable("hud.guzhenren.ready_breakthrough").getString());
+            statusColor = 0xFFFFD700;
         } else if (!ap.getKillerMoves().isEmpty()) {
             int kmIdx = Math.clamp(ap.getSelectedKillerMoveIndex(), 0, ap.getKillerMoves().size() - 1);
             AssembledKillerMove move = ap.getKillerMoves().get(kmIdx);
             String kmName = move.matchedRecipeId() != null
                     ? Component.translatable(move.displayName()).getString()
                     : move.displayName();
-            graphics.drawString(font, "☯ [R] " + kmName, slotStartX, subInfoY, 0xFFFFE082, true);
+            statusLine.append("☯ [R] ").append(kmName);
+        }
+        if (ap.getLiquorBuffTicks() > 0) {
+            if (!statusLine.isEmpty()) statusLine.append("  ");
+            statusLine.append("✦ Tửu ").append((ap.getLiquorBuffTicks() + 19) / 20).append("s");
+        }
+        if (ap.getApertureStress() >= 45.0f) {
+            if (!statusLine.isEmpty()) statusLine.append("  ");
+            statusLine.append(String.format("⚠ Áp lực %.0f%%", ap.getApertureStress()));
+            if (wallRatio < 0.999f) statusColor = 0xFFFF6B6B;
+        }
+        if (!statusLine.isEmpty()) {
+            graphics.drawString(font, statusLine.toString(), slotStartX, subInfoY, statusColor, true);
         }
     }
 }

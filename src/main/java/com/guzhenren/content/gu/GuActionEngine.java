@@ -232,14 +232,12 @@ public final class GuActionEngine {
 
             // 4. Lực Đạo: Cải tạo nhục thân & Bộc phát Thú Lực Hư Ảnh
             case "imprint_black_boar" -> {
-                AttributeInstance atk = player.getAttribute(Attributes.ATTACK_DAMAGE);
-                if (atk != null && atk.getModifier(BLACK_BOAR_MOD_ID) != null) {
+                if (aperture.hasBodyModifier("black_boar")) {
                     player.displayClientMessage(Component.translatable("message.guzhenren.body_already_modified"), true);
                     yield false;
                 }
-                if (atk != null) {
-                    atk.addPermanentModifier(new AttributeModifier(BLACK_BOAR_MOD_ID, 2.5, AttributeModifier.Operation.ADD_VALUE));
-                }
+                aperture.addBodyModifier("black_boar");
+                reapplyBodyModifiers(player);
                 aperture.addDaoMarks(GuPath.STRENGTH, 12);
                 level.playSound(null, player.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.9f, 0.85f);
                 level.sendParticles(ParticleTypes.CRIT, player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.4, 0.6, 0.4, 0.15);
@@ -247,14 +245,12 @@ public final class GuActionEngine {
                 yield true;
             }
             case "imprint_white_boar" -> {
-                AttributeInstance spd = player.getAttribute(Attributes.MOVEMENT_SPEED);
-                if (spd != null && spd.getModifier(WHITE_BOAR_SPEED_ID) != null) {
+                if (aperture.hasBodyModifier("white_boar")) {
                     player.displayClientMessage(Component.translatable("message.guzhenren.body_already_modified"), true);
                     yield false;
                 }
-                if (spd != null) {
-                    spd.addPermanentModifier(new AttributeModifier(WHITE_BOAR_SPEED_ID, 0.08, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-                }
+                aperture.addBodyModifier("white_boar");
+                reapplyBodyModifiers(player);
                 aperture.addDaoMarks(GuPath.STRENGTH, 12);
                 level.playSound(null, player.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.9f, 1.1f);
                 player.sendSystemMessage(Component.translatable("message.guzhenren.white_boar_imprinted"));
@@ -571,16 +567,20 @@ public final class GuActionEngine {
             case "dragon_fire_breath" -> {
                 Vec3 eye = player.getEyePosition();
                 Vec3 look = player.getLookAngle().normalize();
+                java.util.Set<Integer> hitIds = new java.util.HashSet<>();
                 for (double d = 1.5; d <= 14.0; d += 1.0) {
                     Vec3 pt = eye.add(look.scale(d));
+                    if (isSolidBlockAt(level, pt)) break;
                     double spread = 0.6 + d * 0.14;
                     level.sendParticles(ParticleTypes.FLAME, pt.x, pt.y, pt.z, 8, spread * 0.4, spread * 0.3, spread * 0.4, 0.04);
                     level.sendParticles(ParticleTypes.DRAGON_BREATH, pt.x, pt.y, pt.z, 3, spread * 0.3, spread * 0.2, spread * 0.3, 0.02);
                     AABB box = new AABB(pt.x - spread, pt.y - spread, pt.z - spread, pt.x + spread, pt.y + spread, pt.z + spread);
                     for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box,
                             e -> e != player && e.isAlive() && !e.isAlliedTo(player))) {
-                        target.hurt(level.damageSources().inFire(), power * 1.15f);
-                        target.igniteForSeconds(7);
+                        if (hitIds.add(target.getId())) {
+                            target.hurt(level.damageSources().inFire(), power * 1.15f);
+                            target.igniteForSeconds(7);
+                        }
                     }
                 }
                 level.playSound(null, player.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 0.8f, 1.2f);
@@ -610,6 +610,31 @@ public final class GuActionEngine {
         };
     }
 
+    /**
+     * Tái áp dụng toàn bộ cải tạo nhục thân vĩnh viễn (Hắc Thỉ / Bạch Thỉ Cổ) sau khi người chơi hồi sinh hoặc đăng nhập.
+     */
+    public static void reapplyBodyModifiers(ServerPlayer player) {
+        ApertureData aperture = ModAttachments.getAperture(player);
+        if (aperture.hasBodyModifier("black_boar")) {
+            AttributeInstance atk = player.getAttribute(Attributes.ATTACK_DAMAGE);
+            if (atk != null && atk.getModifier(BLACK_BOAR_MOD_ID) == null) {
+                atk.addPermanentModifier(new AttributeModifier(BLACK_BOAR_MOD_ID, 2.5, AttributeModifier.Operation.ADD_VALUE));
+            }
+        }
+        if (aperture.hasBodyModifier("white_boar")) {
+            AttributeInstance spd = player.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (spd != null && spd.getModifier(WHITE_BOAR_SPEED_ID) == null) {
+                spd.addPermanentModifier(new AttributeModifier(WHITE_BOAR_SPEED_ID, 0.08, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            }
+        }
+    }
+
+    private static boolean isSolidBlockAt(ServerLevel level, Vec3 pos) {
+        BlockPos bp = BlockPos.containing(pos);
+        var state = level.getBlockState(bp);
+        return !state.isAir() && state.isSolidRender(level, bp) && !state.getCollisionShape(level, bp).isEmpty();
+    }
+
     private static boolean triggerRelic(ServerPlayer player, ServerLevel level, ApertureData aperture, CultivationRank targetRank, float pitch) {
         if (!aperture.instantMinorBreakthrough(targetRank)) {
             player.displayClientMessage(Component.translatable("message.guzhenren.relic_invalid_stage"), true);
@@ -634,20 +659,29 @@ public final class GuActionEngine {
             ParticleOptions particle,
             float lifestealRatio
     ) {
-        for (double d = 1.0; d <= maxRange; d += 0.85) {
+        java.util.Set<Integer> hitIds = new java.util.HashSet<>();
+        for (double d = 1.0; d <= maxRange; d += 0.8) {
             Vec3 p = eye.add(dir.scale(d));
-            level.sendParticles(particle, p.x, p.y, p.z, 2, 0.1, 0.1, 0.1, 0.01);
+            if (isSolidBlockAt(level, p)) {
+                level.sendParticles(ParticleTypes.SMOKE, p.x, p.y, p.z, 4, 0.1, 0.1, 0.1, 0.02);
+                break;
+            }
+            level.sendParticles(particle, p.x, p.y, p.z, 3, 0.12, 0.12, 0.12, 0.01);
             AABB sliceBox = new AABB(p.x - 0.85, p.y - 0.85, p.z - 0.85, p.x + 0.85, p.y + 0.85, p.z + 0.85);
             List<LivingEntity> hits = level.getEntitiesOfClass(LivingEntity.class, sliceBox,
                     e -> e != player && e.isAlive() && !e.isAlliedTo(player));
-            if (!hits.isEmpty()) {
-                for (LivingEntity target : hits) {
+            boolean hitNew = false;
+            for (LivingEntity target : hits) {
+                if (hitIds.add(target.getId())) {
+                    hitNew = true;
                     boolean hurt = target.hurt(level.damageSources().indirectMagic(player, player), damage);
                     if (hurt && lifestealRatio > 0.0f) {
                         player.heal(damage * lifestealRatio);
                     }
                 }
-                if (!pierceAll) break;
+            }
+            if (hitNew && !pierceAll) {
+                break;
             }
         }
     }
@@ -661,26 +695,8 @@ public final class GuActionEngine {
             ParticleOptions particle,
             float lifestealRatio
     ) {
-        Vec3 eye = player.getEyePosition();
-        Vec3 dir = player.getLookAngle().normalize();
-        for (double d = 1.0; d <= maxRange; d += 0.8) {
-            Vec3 p = eye.add(dir.scale(d));
-            level.sendParticles(particle, p.x, p.y, p.z, 3, 0.12, 0.12, 0.12, 0.01);
-            AABB sliceBox = new AABB(p.x - 0.85, p.y - 0.85, p.z - 0.85, p.x + 0.85, p.y + 0.85, p.z + 0.85);
-            List<LivingEntity> hits = level.getEntitiesOfClass(LivingEntity.class, sliceBox,
-                    e -> e != player && e.isAlive() && !e.isAlliedTo(player));
-            if (!hits.isEmpty()) {
-                for (LivingEntity target : hits) {
-                    boolean hurt = target.hurt(level.damageSources().indirectMagic(player, player), damage);
-                    if (hurt && lifestealRatio > 0.0f) {
-                        player.heal(damage * lifestealRatio);
-                    }
-                }
-                if (!pierceAll) {
-                    break;
-                }
-            }
-        }
+        fireBeamDir(player, level, player.getEyePosition(), player.getLookAngle().normalize(),
+                maxRange, damage, pierceAll, particle, lifestealRatio);
     }
 
     public static void unleashStrengthShockwave(ServerPlayer player, ServerLevel level, double radius, float damage, double knockback) {
@@ -758,5 +774,38 @@ public final class GuActionEngine {
             }
         }
         return true;
+    }
+
+    /**
+     * Tiêu thụ nguyên liệu phụ từ Túi Nuôi Cổ -> Hành trang -> các ô Không Khiếu không phải Chủ Cổ & không phải Bản Mệnh Cổ.
+     */
+    public static boolean consumeItemFromAllSources(ServerPlayer player, net.minecraft.world.item.Item item, int countNeeded, int excludedApertureSlot) {
+        ApertureData aperture = ModAttachments.getAperture(player);
+        int remaining = countNeeded;
+        for (ItemStack s : aperture.getFeedPouch()) {
+            if (s.is(item) && remaining > 0) {
+                int take = Math.min(remaining, s.getCount());
+                s.shrink(take);
+                remaining -= take;
+            }
+        }
+        for (ItemStack s : player.getInventory().items) {
+            if (s.is(item) && remaining > 0) {
+                int take = Math.min(remaining, s.getCount());
+                s.shrink(take);
+                remaining -= take;
+            }
+        }
+        if (remaining > 0) {
+            for (int i = 0; i < ApertureData.GU_SLOTS && remaining > 0; i++) {
+                if (i == excludedApertureSlot) continue;
+                ItemStack s = aperture.getStoredGu().get(i);
+                if (s.is(item) && !s.getOrDefault(ModDataComponents.GU_INSTANCE, GuInstanceData.DEFAULT_TAMED).vitalGu()) {
+                    aperture.getStoredGu().set(i, ItemStack.EMPTY);
+                    remaining--;
+                }
+            }
+        }
+        return remaining == 0;
     }
 }

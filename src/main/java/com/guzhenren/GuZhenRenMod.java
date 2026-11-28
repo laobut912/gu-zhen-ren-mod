@@ -1,6 +1,7 @@
 package com.guzhenren;
 
 import com.guzhenren.compat.curios.GuZhenRenCuriosCompat;
+import com.guzhenren.config.GuZhenRenConfig;
 import com.guzhenren.network.ModNetworking;
 import com.guzhenren.registry.*;
 import com.mojang.logging.LogUtils;
@@ -8,6 +9,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.slf4j.Logger;
 
@@ -18,6 +20,7 @@ public class GuZhenRenMod {
 
     public GuZhenRenMod(IEventBus modEventBus, ModContainer modContainer) {
         LOGGER.info("Initializing Co Chan Nhan (Gu Zhen Ren) Mod on NeoForge 1.21.1...");
+        modContainer.registerConfig(ModConfig.Type.SERVER, GuZhenRenConfig.SERVER_SPEC);
 
         ModDataComponents.register(modEventBus);
         ModAttachments.register(modEventBus);

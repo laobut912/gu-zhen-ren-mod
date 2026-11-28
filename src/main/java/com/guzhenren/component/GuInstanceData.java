@@ -41,6 +41,11 @@ public record GuInstanceData(
         return hunger < 30.0f;
     }
 
+    /** Cổ Trùng chỉ kích hoạt hiệu ứng thụ động (Curios / Linh Liên) khi đã Luyện Hóa 100% và không suy yếu. */
+    public boolean isPassiveActive() {
+        return isFullyRefined() && !isWeakened();
+    }
+
     public float getPowerFactor() {
         return isWeakened() ? 0.5f : 1.0f;
     }

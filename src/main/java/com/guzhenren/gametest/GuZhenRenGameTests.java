@@ -297,4 +297,114 @@ public class GuZhenRenGameTests {
 
         helper.succeed();
     }
+
+    @GameTest(template = "empty_5x5")
+    public static void gradeDPrimevalStoneAssistRefinement(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ApertureData ap = ModAttachments.getAperture(player);
+        // Tư chất Đinh Đẳng (~20-39 CN) ở Ngũ Chuyển vẫn phải luyện hóa & hợp luyện được nhờ quy đổi + Nguyên Thạch hỗ trợ!
+        ap.awakenWithGrade(AptitudeGrade.GRADE_D, helper.getLevel().random);
+        ap.setRank(CultivationRank.RANK_5);
+        ap.setSubStage(SubStage.PEAK);
+        ap.setCurrentEssence(ap.getMaxEssence());
+
+        // 1. Luyện hóa Cổ Ngũ Chuyển hoang dã (tốn ~10 CN cùng Chuyển -> Đinh Đẳng luyện ngon lành!)
+        ItemStack wildR5 = new ItemStack(ModItems.PULLING_MOUNTAIN_GU.get());
+        wildR5.set(ModDataComponents.GU_INSTANCE, GuInstanceData.WILD_CAPTURED);
+        ap.getStoredGu().set(0, wildR5);
+        if (!RefinementEngine.refineWildGuInSlot(player, 0)) {
+            throw new GameTestAssertException("Grade D Rank 5 cultivator should be able to refine same-rank Wild Gu!");
+        }
+
+        // 2. Hợp Luyện Cổ Phương tốn 68 CN (> maxEssence 39 của Đinh Đẳng) bằng Nguyên Thạch hỗ trợ + Phụ Cổ trong Không Khiếu!
+        ap.setCurrentEssence(ap.getMaxEssence());
+        ap.unlockRecipe(ResourceLocation.fromNamespaceAndPath(GuZhenRenMod.MOD_ID, "refine_pulling_mountain"));
+        ItemStack primary = new ItemStack(ModItems.BITTER_STRENGTH_GU.get());
+        primary.set(ModDataComponents.GU_INSTANCE, new GuInstanceData(100f, 100f, true, 0));
+        ap.getStoredGu().set(1, primary);
+        // Đặt Phụ Cổ (Toàn Lực Dĩ Phó Cổ) ngay trong Không Khiếu (ô 2)
+        ap.getStoredGu().set(2, new ItemStack(ModItems.ALL_OUT_EFFORT_GU.get()));
+        player.getInventory().add(new ItemStack(ModItems.BEAST_TENDON.get(), 2));
+        player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.OBSIDIAN, 2));
+        player.getInventory().add(new ItemStack(ModItems.PRIMEVAL_STONE.get(), 6));
+
+        int stonesBefore = player.getInventory().countItem(ModItems.PRIMEVAL_STONE.get());
+        RefinementEngine.executeRefinement(player, ResourceLocation.fromNamespaceAndPath(GuZhenRenMod.MOD_ID, "refine_pulling_mountain"));
+        int stonesAfter = player.getInventory().countItem(ModItems.PRIMEVAL_STONE.get());
+        if (stonesAfter >= stonesBefore) {
+            throw new GameTestAssertException("Expected Primeval Stones to be consumed to cover essence deficit for Grade D cultivator!");
+        }
+
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_5x5")
+    public static void bodyModifiersPersistAcrossRespawn(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ApertureData ap = ModAttachments.getAperture(player);
+        ap.awakenWithGrade(AptitudeGrade.GRADE_B, helper.getLevel().random);
+        ap.setCurrentEssence(ap.getMaxEssence());
+
+        ap.getStoredGu().set(0, new ItemStack(ModItems.BLACK_BOAR_GU.get()));
+        if (!GuActionEngine.activateSlot(player, 0)) {
+            throw new GameTestAssertException("Black Boar Gu failed to imprint");
+        }
+        if (!ap.hasBodyModifier("black_boar")) {
+            throw new GameTestAssertException("ApertureData did not record black_boar modifier");
+        }
+
+        // Giả lập hồi sinh: xoá hết AttributeModifier trên player rồi gọi reapplyBodyModifiers
+        var atkAttr = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+        if (atkAttr == null) throw new GameTestAssertException("Missing ATTACK_DAMAGE attribute");
+        ResourceLocation modId = ResourceLocation.fromNamespaceAndPath(GuZhenRenMod.MOD_ID, "black_boar_strength");
+        atkAttr.removeModifier(modId);
+        if (atkAttr.getModifier(modId) != null) {
+            throw new GameTestAssertException("Failed to clear modifier for respawn simulation");
+        }
+
+        GuActionEngine.reapplyBodyModifiers(player);
+        if (atkAttr.getModifier(modId) == null) {
+            throw new GameTestAssertException("reapplyBodyModifiers did not restore black_boar_strength after respawn!");
+        }
+
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_5x5")
+    public static void beamWallBlockingAndCuriosRefinementCheck(GameTestHelper helper) {
+        // 1. Kiểm tra Cổ thụ động (Curios / Linh Liên) chỉ kích hoạt khi đã Luyện Hóa 100% và không suy yếu
+        if (GuInstanceData.WILD_CAPTURED.isPassiveActive()) {
+            throw new GameTestAssertException("Unrefined wild Gu must NOT grant passive effects!");
+        }
+        if (new GuInstanceData(10.0f, 100.0f, false, 0).isPassiveActive()) {
+            throw new GameTestAssertException("Weakened/starving Gu must NOT grant passive effects!");
+        }
+        if (!GuInstanceData.DEFAULT_TAMED.isPassiveActive()) {
+            throw new GameTestAssertException("Refined healthy Gu should be active!");
+        }
+
+        // 2. Kiểm tra tường đá chặn tia Nguyệt Nhận (quái sau tường không mất máu)
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        var origin = helper.absolutePos(new net.minecraft.core.BlockPos(1, 1, 2));
+        player.moveTo(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5, -90.0f, 0.0f); // nhìn hướng +X
+
+        // Đặt tường đá dày tại x=2, y=1..2, z=2
+        helper.setBlock(2, 1, 2, net.minecraft.world.level.block.Blocks.STONE);
+        helper.setBlock(2, 2, 2, net.minecraft.world.level.block.Blocks.STONE);
+
+        // Đặt Zombie sau tường đá tại x=3, y=1, z=2
+        var behindPos = helper.absolutePos(new net.minecraft.core.BlockPos(3, 1, 2));
+        var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(helper.getLevel());
+        if (zombie == null) throw new GameTestAssertException("Failed to create Zombie");
+        zombie.moveTo(behindPos.getX() + 0.5, behindPos.getY(), behindPos.getZ() + 0.5, 0f, 0f);
+        helper.getLevel().addFreshEntity(zombie);
+        float hpBefore = zombie.getHealth();
+
+        GuActionEngine.fireCrescentBeam(player, helper.getLevel(), 10.0, 12.0f, true, net.minecraft.core.particles.ParticleTypes.END_ROD, 0.0f);
+        if (zombie.getHealth() < hpBefore) {
+            throw new GameTestAssertException("Crescent beam penetrated solid stone wall!");
+        }
+
+        helper.succeed();
+    }
 }

@@ -85,9 +85,9 @@ public final class RefinementEngine {
             return false;
         }
 
-        float cost = 10.0f * guItem.getDefaultRank().getLevel();
-        if (!aperture.consumeEssence(cost)) {
-            player.displayClientMessage(Component.translatable("message.guzhenren.not_enough_essence", String.format("%.0f", cost)), true);
+        float cost = aperture.calculateEffectiveEssenceCost(guItem.getDefaultRank(), guItem.getDefaultPath(), 10.0f);
+        if (!consumeEssenceWithStoneAssist(player, aperture, cost, 0)) {
+            player.displayClientMessage(Component.translatable("message.guzhenren.not_enough_essence", String.format("%.1f", cost)), true);
             return false;
         }
 
@@ -108,9 +108,15 @@ public final class RefinementEngine {
     public static boolean isNearRefinementCauldron(ServerPlayer player) {
         BlockPos center = player.blockPosition();
         ServerLevel level = player.serverLevel();
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-4, -2, -4), center.offset(4, 2, 4))) {
-            if (level.getBlockState(pos).is(ModBlocks.REFINEMENT_CAULDRON.get())) {
-                return true;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dy = -2; dy <= 2; dy++) {
+                for (int dz = -4; dz <= 4; dz++) {
+                    cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    if (level.getBlockState(cursor).is(ModBlocks.REFINEMENT_CAULDRON.get())) {
+                        return true;
+                    }
+                }
             }
         }
         return false;
@@ -131,6 +137,8 @@ public final class RefinementEngine {
 
     /**
      * Thực hiện Hợp Luyện Cổ theo Cổ Phương Data-Driven.
+     * Hỗ trợ tự động rút thêm Nguyên Thạch khi bể Chân Nguyên (Đinh/Bính Đẳng) nhỏ hơn yêu cầu
+     * và tìm Phụ Cổ từ cả Không Khiếu (không động vào Bản Mệnh Cổ).
      */
     public static boolean executeRefinement(ServerPlayer player, ResourceLocation recipeId) {
         ApertureData aperture = ModAttachments.getAperture(player);
@@ -161,12 +169,6 @@ public final class RefinementEngine {
             return false;
         }
 
-        if (aperture.getCurrentEssence() < recipe.essenceCost()) {
-            player.displayClientMessage(Component.translatable("message.guzhenren.not_enough_essence",
-                    String.format("%.0f", recipe.essenceCost())), true);
-            return false;
-        }
-
         Item primaryItem = BuiltInRegistries.ITEM.get(recipe.primaryGu());
         Item resultItem = BuiltInRegistries.ITEM.get(recipe.resultGu());
         if (primaryItem == Items.AIR || resultItem == Items.AIR) return false;
@@ -193,7 +195,7 @@ public final class RefinementEngine {
             return false;
         }
 
-        // 2. Kiểm tra đủ toàn bộ Phụ liệu / Phụ cổ trong hành trang + Túi nuôi cổ
+        // 2. Kiểm tra đủ toàn bộ Phụ liệu / Phụ cổ trong Hành trang + Túi nuôi cổ + Không Khiếu (trừ Chủ Cổ & Bản Mệnh Cổ)
         Map<Item, Integer> neededCounts = new HashMap<>();
         for (ResourceLocation ingId : recipe.secondaryIngredients()) {
             Item ingItem = BuiltInRegistries.ITEM.get(ingId);
@@ -203,11 +205,10 @@ public final class RefinementEngine {
 
         for (Map.Entry<Item, Integer> entry : neededCounts.entrySet()) {
             int required = entry.getValue();
-            // Nếu primaryGu nằm trong inventory và trùng loại với phụ cổ (ví dụ hợp luyện 2 Nguyệt Quang Cổ!), cần cộng thêm 1
             if (invPrimarySlot != -1 && entry.getKey() == primaryItem) {
                 required += 1;
             }
-            int found = countItemInPlayerStorage(player, aperture, entry.getKey());
+            int found = countItemInAllSources(player, aperture, entry.getKey(), aperturePrimarySlot);
             if (found < required) {
                 player.displayClientMessage(Component.translatable("message.guzhenren.missing_secondary_material",
                         entry.getKey().getDescription(), required), true);
@@ -215,20 +216,25 @@ public final class RefinementEngine {
             }
         }
 
-        // 3. Trừ Chân Nguyên & Phụ liệu
-        aperture.consumeEssence(recipe.essenceCost());
+        // 3. Kiểm tra & trừ Chân Nguyên (tự động hỗ trợ rút thêm Nguyên Thạch nếu bể Chân Nguyên chưa đủ)
+        int reservedStones = neededCounts.getOrDefault(ModItems.PRIMEVAL_STONE.get(), 0);
+        if (!consumeEssenceWithStoneAssist(player, aperture, recipe.essenceCost(), reservedStones)) {
+            player.displayClientMessage(Component.translatable("message.guzhenren.not_enough_essence",
+                    String.format("%.0f", recipe.essenceCost())), true);
+            return false;
+        }
+
         ItemStack primaryStack = aperturePrimarySlot != -1
                 ? aperture.getStoredGu().get(aperturePrimarySlot)
                 : player.getInventory().items.get(invPrimarySlot);
         GuInstanceData primaryInst = primaryStack.getOrDefault(ModDataComponents.GU_INSTANCE, GuInstanceData.DEFAULT_TAMED);
 
-        // Tránh trừ nhầm ô invPrimarySlot khi thu gom phụ liệu
         ItemStack savedPrimaryCopy = primaryStack.copy();
         if (invPrimarySlot != -1) {
             player.getInventory().items.set(invPrimarySlot, ItemStack.EMPTY);
         }
         for (Map.Entry<Item, Integer> entry : neededCounts.entrySet()) {
-            GuActionEngine.consumeItemFromInventory(player, entry.getKey(), entry.getValue());
+            GuActionEngine.consumeItemFromAllSources(player, entry.getKey(), entry.getValue(), aperturePrimarySlot);
         }
 
         ServerLevel level = player.serverLevel();
@@ -261,7 +267,6 @@ public final class RefinementEngine {
             level.sendParticles(ParticleTypes.LARGE_SMOKE, player.getX(), player.getY() + 1.0, player.getZ(), 25, 0.4, 0.5, 0.4, 0.08);
 
             if (primaryInst.vitalGu()) {
-                // Bản Mệnh Cổ bất tử khi luyện thất bại — chỉ bị trọng thương giảm độ no!
                 savedPrimaryCopy.set(ModDataComponents.GU_INSTANCE, primaryInst.withHungerDecay(40.0f, 0));
                 if (aperturePrimarySlot != -1) {
                     aperture.getStoredGu().set(aperturePrimarySlot, savedPrimaryCopy);
@@ -294,13 +299,45 @@ public final class RefinementEngine {
         }
     }
 
-    private static int countItemInPlayerStorage(ServerPlayer player, ApertureData aperture, Item item) {
+    /**
+     * Trừ Chân Nguyên cho Luyện Cổ: nếu bể Chân Nguyên không đủ (thường gặp ở tư chất Đinh/Bính Đẳng),
+     * tự động rút thêm Nguyên Thạch từ hành trang/Túi Nuôi Cổ (không động vào số Nguyên Thạch đã dành làm phụ liệu).
+     */
+    private static boolean consumeEssenceWithStoneAssist(ServerPlayer player, ApertureData aperture, float essenceNeeded, int reservedStones) {
+        if (aperture.consumeEssence(essenceNeeded)) {
+            return true;
+        }
+        if (!com.guzhenren.config.GuZhenRenConfig.allowStoneAssist()) {
+            return false;
+        }
+        float deficit = essenceNeeded - aperture.getCurrentEssence();
+        float perStone = Math.max(5.0f, com.guzhenren.config.GuZhenRenConfig.stoneEssenceValue());
+        int stonesNeeded = (int) Math.ceil(deficit / perStone);
+        int availableStones = countItemInAllSources(player, aperture, ModItems.PRIMEVAL_STONE.get(), -1) - reservedStones;
+        if (availableStones < stonesNeeded) {
+            return false;
+        }
+        GuActionEngine.consumeItemFromInventory(player, ModItems.PRIMEVAL_STONE.get(), stonesNeeded);
+        float leftoverFromStones = stonesNeeded * perStone - deficit;
+        aperture.setCurrentEssence(Math.min(aperture.getMaxEssence(), leftoverFromStones));
+        player.displayClientMessage(Component.translatable("message.guzhenren.primeval_stone_assisted", stonesNeeded), true);
+        return true;
+    }
+
+    private static int countItemInAllSources(ServerPlayer player, ApertureData aperture, Item item, int excludedApertureSlot) {
         int count = 0;
         for (ItemStack s : player.getInventory().items) {
             if (s.is(item)) count += s.getCount();
         }
         for (ItemStack s : aperture.getFeedPouch()) {
             if (s.is(item)) count += s.getCount();
+        }
+        for (int i = 0; i < ApertureData.GU_SLOTS; i++) {
+            if (i == excludedApertureSlot) continue;
+            ItemStack s = aperture.getStoredGu().get(i);
+            if (s.is(item) && !s.getOrDefault(ModDataComponents.GU_INSTANCE, GuInstanceData.DEFAULT_TAMED).vitalGu()) {
+                count += 1;
+            }
         }
         return count;
     }

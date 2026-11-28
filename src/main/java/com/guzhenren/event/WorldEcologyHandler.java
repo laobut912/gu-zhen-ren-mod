@@ -133,23 +133,26 @@ public final class WorldEcologyHandler {
         if (pd.getBoolean(TAG_CHECKED)) return;
         pd.putBoolean(TAG_CHECKED, true);
 
-        // ~4.5% quái vật tự nhiên hóa thành Thú Vương mang Cổ Hoang Dã ký sinh
+        float totalChance = com.guzhenren.config.GuZhenRenConfig.beastKingChance();
+        if (totalChance <= 0.0f) return;
         float roll = monster.getRandom().nextFloat();
-        if (roll < 0.005f) {
+        if (roll < totalChance * 0.11f) {
             promoteToBeastKing(monster, 3);
-        } else if (roll < 0.018f) {
+        } else if (roll < totalChance * 0.38f) {
             promoteToBeastKing(monster, 2);
-        } else if (roll < 0.048f) {
+        } else if (roll < totalChance) {
             promoteToBeastKing(monster, 1);
         }
     }
 
     /**
      * Vòng lặp kỹ năng Cổ Hoang Dã ký sinh của Thú Vương khi đang chiến đấu!
+     * Lọc nhanh qua isCurrentlyGlowing() để bỏ qua 99% mob thường mà không phải đọc NBT mỗi tick.
      */
     @SubscribeEvent
     public static void onEntityTickPost(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide) return;
+        if (!mob.isCurrentlyGlowing() || !mob.hasCustomName()) return;
         int tier = mob.getPersistentData().getInt(TAG_BEAST_KING_TIER);
         if (tier <= 0) return;
         if (!(mob.level() instanceof ServerLevel level)) return;
@@ -205,7 +208,8 @@ public final class WorldEcologyHandler {
         if (tier <= 0) return;
 
         String guIdStr = mob.getPersistentData().getString(TAG_PARASITE_GU);
-        Item guItem = BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(guIdStr));
+        ResourceLocation guRl = ResourceLocation.tryParse(guIdStr);
+        Item guItem = guRl != null ? BuiltInRegistries.ITEM.get(guRl) : Items.AIR;
         if (guItem != Items.AIR) {
             ItemStack dropGu = new ItemStack(guItem);
             dropGu.set(ModDataComponents.GU_INSTANCE, GuInstanceData.WILD_CAPTURED);
@@ -234,7 +238,7 @@ public final class WorldEcologyHandler {
         RandomSource rand = level.random;
 
         // 1. Mỗi ~45 giây (900 ticks): cơ hội xuất hiện 1 Cổ Trùng Hoang Dã bay lơ lửng gần đó
-        if ((time + player.getId() * 31L) % 900L == 0L && rand.nextFloat() < 0.45f) {
+        if ((time + player.getId() * 31L) % 900L == 0L && rand.nextFloat() < com.guzhenren.config.GuZhenRenConfig.wildGuChance()) {
             AABB nearBox = player.getBoundingBox().inflate(64.0);
             if (level.getEntitiesOfClass(WildGuEntity.class, nearBox).size() < 2) {
                 BlockPos spawnPos = findSurfaceAround(level, player.blockPosition(), rand, 14, 30);
@@ -250,7 +254,7 @@ public final class WorldEcologyHandler {
         }
 
         // 2. Ban ngày, mỗi ~4 phút (4800 ticks): cơ hội Thương Nhân Cổ Sư đi ngang qua
-        if (level.isDay() && (time + player.getId() * 97L) % 4800L == 0L && rand.nextFloat() < 0.30f) {
+        if (level.isDay() && (time + player.getId() * 97L) % 4800L == 0L && rand.nextFloat() < com.guzhenren.config.GuZhenRenConfig.caravanChance()) {
             AABB traderBox = player.getBoundingBox().inflate(128.0);
             if (level.getEntitiesOfClass(CaravanMerchantEntity.class, traderBox).isEmpty()) {
                 BlockPos spawnPos = findSurfaceAround(level, player.blockPosition(), rand, 20, 38);

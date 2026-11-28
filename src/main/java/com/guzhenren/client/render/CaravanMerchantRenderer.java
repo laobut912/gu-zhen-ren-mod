@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public class CaravanMerchantRenderer extends MobRenderer<CaravanMerchantEntity, VillagerModel<CaravanMerchantEntity>> {
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.withDefaultNamespace("textures/entity/wandering_trader.png");
+            ResourceLocation.fromNamespaceAndPath(com.guzhenren.GuZhenRenMod.MOD_ID, "textures/entity/caravan_merchant.png");
 
     public CaravanMerchantRenderer(EntityRendererProvider.Context context) {
         super(context, new VillagerModel<>(context.bakeLayer(ModelLayers.WANDERING_TRADER)), 0.5f);

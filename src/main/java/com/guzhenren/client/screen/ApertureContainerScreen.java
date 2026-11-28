@@ -82,7 +82,15 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
     private int selectedGuSlot = 0;
     private int selectedRecipeIndex = 0;
     private int recipeScrollOffset = 0;
+    private int recipeRankFilter = 0; // 0=Tất cả, 1=Chuyển 1-2, 2=Chuyển 3, 3=Chuyển 4-5
     private int supportBitmask = 0;
+
+    // Cache tối ưu FPS: không sort Cổ Phương, không quét block 405 ô, không dựng lại nút ở 60-144 FPS!
+    private List<GuRefinementRecipe> cachedAllRecipes = List.of();
+    private List<GuRefinementRecipe> cachedFilteredRecipes = List.of();
+    private boolean cachedNearAltar = false;
+    private boolean lastReadyBreak = false;
+    private int tickCounter = 0;
 
     private final List<CustomButtonRect> actionButtons = new ArrayList<>();
     private ItemStack hoveredVirtualItem = ItemStack.EMPTY;
@@ -101,7 +109,33 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
         super.init();
         // Căn giữa theo chiều dọc TÍNH CẢ dải tab phía trên để tab không bao giờ tràn khỏi mép màn hình
         this.topPos = Math.max(TAB_H, (this.height - this.imageHeight + TAB_H) / 2);
+        refreshRecipeCache();
+        Player player = Minecraft.getInstance().player;
+        if (player != null) {
+            cachedNearAltar = scanNearAltarClient(player);
+            lastReadyBreak = ModAttachments.getAperture(player).getWallProgress() >= 99.9f;
+        }
         rebuildActionButtons();
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        tickCounter++;
+        Player player = Minecraft.getInstance().player;
+        if (player == null) return;
+        ApertureData ap = ModAttachments.getAperture(player);
+        boolean readyBreak = ap.getWallProgress() >= 99.9f;
+        if (readyBreak != lastReadyBreak) {
+            lastReadyBreak = readyBreak;
+            rebuildActionButtons();
+        }
+        if (tickCounter % 10 == 0) {
+            cachedNearAltar = scanNearAltarClient(player);
+            if (menu.getActiveTab() == 1) {
+                rebuildActionButtons();
+            }
+        }
     }
 
     private void switchTab(int tab) {
@@ -110,6 +144,44 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
         }
         this.menu.setActiveTab(tab);
         rebuildActionButtons();
+    }
+
+    private void setRecipeRankFilter(int filter) {
+        this.recipeRankFilter = Math.clamp(filter, 0, 3);
+        this.selectedRecipeIndex = 0;
+        this.recipeScrollOffset = 0;
+        applyRecipeFilter();
+        rebuildActionButtons();
+    }
+
+    private void refreshRecipeCache() {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) {
+            cachedAllRecipes = List.of();
+        } else {
+            cachedAllRecipes = player.registryAccess().registry(ModDatapackRegistries.REFINEMENT_RECIPES_KEY)
+                    .map(reg -> reg.stream()
+                            .sorted(Comparator.comparingInt((GuRefinementRecipe r) -> r.minRank().getLevel())
+                                    .thenComparing(r -> r.id().toString()))
+                            .toList())
+                    .orElse(List.of());
+        }
+        applyRecipeFilter();
+    }
+
+    private void applyRecipeFilter() {
+        if (recipeRankFilter == 0) {
+            cachedFilteredRecipes = cachedAllRecipes;
+            return;
+        }
+        cachedFilteredRecipes = cachedAllRecipes.stream().filter(r -> {
+            int lv = r.minRank().getLevel();
+            return switch (recipeRankFilter) {
+                case 1 -> lv <= 2;
+                case 2 -> lv == 3;
+                default -> lv >= 4;
+            };
+        }).toList();
     }
 
     private void rebuildActionButtons() {
@@ -179,14 +251,14 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
                     false
             ));
         } else if (tab == 1) {
+            List<Component> refineTip = buildRefineButtonTooltip(player, ap);
             actionButtons.add(new CustomButtonRect(
                     leftPos + ALTAR_X + 6, topPos + ALTAR_Y + ALTAR_H - 6 - BTN_H, ALTAR_W - 12, BTN_H,
                     Component.translatable("screen.guzhenren.btn_execute_refine"),
-                    List.of(Component.translatable("tooltip.guzhenren.btn_execute_refine_desc").withStyle(ChatFormatting.GRAY)),
+                    refineTip,
                     () -> {
-                        List<GuRefinementRecipe> recipes = getClientRecipes();
-                        if (!recipes.isEmpty()) {
-                            GuRefinementRecipe rec = recipes.get(Math.clamp(selectedRecipeIndex, 0, recipes.size() - 1));
+                        if (!cachedFilteredRecipes.isEmpty()) {
+                            GuRefinementRecipe rec = cachedFilteredRecipes.get(Math.clamp(selectedRecipeIndex, 0, cachedFilteredRecipes.size() - 1));
                             sendAction(ApertureActionPayload.ACTION_EXECUTE_REFINEMENT, 0, 0, Optional.of(rec.id()));
                         }
                     },
@@ -211,7 +283,6 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
         Player player = Minecraft.getInstance().player;
         if (player == null) return;
         ApertureData ap = ModAttachments.getAperture(player);
-        rebuildActionButtons();
 
         float animSeconds = (player.tickCount + partialTick) / 20.0f;
 
@@ -424,12 +495,24 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
     // ==================== TAB 1: ĐỈNH LÔ HỢP LUYỆN ====================
 
     private void renderRefinementTab(GuiGraphics graphics, Player player, ApertureData ap, int mouseX, int mouseY) {
-        List<GuRefinementRecipe> recipes = getClientRecipes();
+        List<GuRefinementRecipe> recipes = cachedFilteredRecipes;
         int listX = leftPos + LIST_X;
         int listY = topPos + LIST_Y;
         int listH = LIST_ROWS * LIST_ROW_H + 4;
 
-        JadeUi.text(graphics, this.font, "Cổ Phương Lục (" + recipes.size() + ")", listX, topPos + 11, LIST_W, JadeUi.TEXT_GOLD, true);
+        JadeUi.text(graphics, this.font, "Cổ Phương", listX, topPos + 11, 46, JadeUi.TEXT_GOLD, true);
+        // 4 nút lọc Chuyển số gọn nhẹ trên hàng tiêu đề [x = listX + 48 .. listX + 120]
+        String[] filterLabels = {"Tất", "1-2", "3", "4-5"};
+        for (int f = 0; f < 4; f++) {
+            int fx = listX + 48 + f * 18;
+            int fy = topPos + 10;
+            boolean activeF = (recipeRankFilter == f);
+            boolean hovF = mouseX >= fx && mouseX < fx + 17 && mouseY >= fy && mouseY < fy + 10;
+            graphics.fill(fx, fy, fx + 17, fy + 10, activeF ? 0xEE245A4E : (hovF ? 0xCC1B4038 : 0xAA0C1917));
+            graphics.renderOutline(fx, fy, 17, 10, activeF ? JadeUi.GOLD : 0xFF4A6B60);
+            JadeUi.centeredText(graphics, this.font, filterLabels[f], fx + 8, fy + 1, 15, activeF ? 0xFFFFE082 : 0xFFBDC3C7, false);
+        }
+
         JadeUi.inset(graphics, listX, listY, LIST_W, listH);
 
         int maxOffset = Math.max(0, recipes.size() - LIST_ROWS);
@@ -500,7 +583,8 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
             if (secX + 17 > dx + dw - 4) break;
             Item secItem = e.getKey();
             int req = e.getValue();
-            int have = countItemClient(player, ap, secItem, false);
+            int have = countItemClient(player, ap, secItem, true);
+            if (secItem == primaryItem) have = Math.max(0, have - 1);
             boolean enough = have >= req;
             drawTexturedSlot(graphics, secX, secY, false, enough);
             ItemStack disp = new ItemStack(secItem, req);
@@ -540,16 +624,20 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
         }
         JadeUi.text(graphics, this.font, resultItem.getDescription().getString(), dx + 124, midY + 4, dw - 124 - 6, 0xFFFFE082, false);
 
-        float actualChance = computeClientSuccessChance(player, ap, rec);
-        boolean nearAltar = isNearAltarClient(player);
-        String rateLine = String.format("Thành công: %.0f%%%s • Tốn: %.0f CN",
-                actualChance * 100f, nearAltar ? " (+Đỉnh)" : "", rec.essenceCost());
+        float actualChance = computeClientSuccessChance(ap, rec);
+        boolean nearAltar = cachedNearAltar;
+        boolean needStoneAssist = ap.getCurrentEssence() < rec.essenceCost();
+        int stonesExtra = needStoneAssist ? (int) Math.ceil((rec.essenceCost() - ap.getCurrentEssence()) / 20.0f) : 0;
+        String rateLine = String.format("Thành công: %.0f%%%s • %.0f CN%s",
+                actualChance * 100f, nearAltar ? " (+Đỉnh)" : "", rec.essenceCost(),
+                needStoneAssist ? " (+" + stonesExtra + " Đá)" : "");
         JadeUi.text(graphics, this.font, rateLine, dx + 6, dy + 58, dw - 12, 0xFF76D7EA, false);
 
+        boolean rankOk = ap.getRank().getLevel() >= rec.minRank().getLevel();
         String reqLine = String.format("Cần: %s • Phản phệ: %.1f ♥",
                 Component.translatable(rec.minRank().getTranslationKey()).getString(),
                 nearAltar ? rec.backlashDamage() * 0.75f : rec.backlashDamage());
-        JadeUi.text(graphics, this.font, reqLine, dx + 6, dy + 71, dw - 12, 0xFFD7BDE2, false);
+        JadeUi.text(graphics, this.font, reqLine, dx + 6, dy + 71, dw - 12, rankOk ? 0xFFD7BDE2 : 0xFFE74C3C, false);
     }
 
     private void drawCheck(GuiGraphics graphics, int x, int y, boolean ok) {
@@ -727,7 +815,19 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
                 }
             }
         } else if (tab == 1) {
-            List<GuRefinementRecipe> recipes = getClientRecipes();
+            // Click vào 4 nút lọc Chuyển số
+            int filterX0 = leftPos + LIST_X + 48;
+            int filterY = topPos + 10;
+            if (mouseY >= filterY && mouseY < filterY + 10) {
+                for (int f = 0; f < 4; f++) {
+                    int fx = filterX0 + f * 18;
+                    if (mouseX >= fx && mouseX < fx + 17) {
+                        setRecipeRankFilter(f);
+                        return true;
+                    }
+                }
+            }
+            List<GuRefinementRecipe> recipes = cachedFilteredRecipes;
             int listX = leftPos + LIST_X + 2;
             int listY = topPos + LIST_Y + 2;
             for (int row = 0; row < LIST_ROWS; row++) {
@@ -736,6 +836,7 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
                 int ry = listY + row * LIST_ROW_H;
                 if (mouseX >= listX && mouseX < listX + LIST_W - 8 && mouseY >= ry && mouseY < ry + LIST_ROW_H - 2) {
                     selectedRecipeIndex = idx;
+                    rebuildActionButtons();
                     return true;
                 }
             }
@@ -780,12 +881,42 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (menu.getActiveTab() == 1) {
-            List<GuRefinementRecipe> recipes = getClientRecipes();
-            int maxOffset = Math.max(0, recipes.size() - LIST_ROWS);
+            int maxOffset = Math.max(0, cachedFilteredRecipes.size() - LIST_ROWS);
             recipeScrollOffset = Math.clamp(recipeScrollOffset - (int) Math.signum(scrollY), 0, maxOffset);
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    private List<Component> buildRefineButtonTooltip(Player player, ApertureData ap) {
+        List<Component> tip = new ArrayList<>();
+        tip.add(Component.translatable("tooltip.guzhenren.btn_execute_refine_desc").withStyle(ChatFormatting.GRAY));
+        if (player == null || cachedFilteredRecipes.isEmpty()) return tip;
+
+        GuRefinementRecipe rec = cachedFilteredRecipes.get(Math.clamp(selectedRecipeIndex, 0, cachedFilteredRecipes.size() - 1));
+        if (rec.requiresUnlock() && !ap.getUnlockedRecipes().contains(rec.id())) {
+            tip.add(Component.literal("✗ Cổ Phương chưa được giải mã").withStyle(ChatFormatting.RED));
+            return tip;
+        }
+        if (ap.getRank().getLevel() < rec.minRank().getLevel()) {
+            tip.add(Component.literal("✗ Tu vi chưa đạt ")
+                    .append(Component.translatable(rec.minRank().getTranslationKey()))
+                    .withStyle(ChatFormatting.RED));
+        }
+        Item prim = BuiltInRegistries.ITEM.get(rec.primaryGu());
+        if (countItemClient(player, ap, prim, true) < 1) {
+            tip.add(Component.literal("✗ Thiếu Chủ Cổ: ").append(prim.getDescription()).withStyle(ChatFormatting.RED));
+        }
+        if (ap.getCurrentEssence() < rec.essenceCost()) {
+            int stones = (int) Math.ceil((rec.essenceCost() - ap.getCurrentEssence()) / 20.0f);
+            int haveStones = countItemClient(player, ap, ModItems.PRIMEVAL_STONE.get(), false);
+            if (haveStones >= stones) {
+                tip.add(Component.literal("✦ Tự động bổ sung " + stones + " Nguyên Thạch hỗ trợ").withStyle(ChatFormatting.AQUA));
+            } else {
+                tip.add(Component.literal("✗ Thiếu Chân Nguyên (cần thêm " + stones + " Nguyên Thạch)").withStyle(ChatFormatting.RED));
+            }
+        }
+        return tip;
     }
 
     private static void drawEnergyLine(GuiGraphics graphics, int x1, int y1, int x2, int y2, int color) {
@@ -796,17 +927,6 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
             int py = y1 + (y2 - y1) * i / steps;
             graphics.fill(px, py, px + 2, py + 2, color);
         }
-    }
-
-    private List<GuRefinementRecipe> getClientRecipes() {
-        Player player = Minecraft.getInstance().player;
-        if (player == null) return List.of();
-        return player.registryAccess().registry(ModDatapackRegistries.REFINEMENT_RECIPES_KEY)
-                .map(reg -> reg.stream()
-                        .sorted(Comparator.comparingInt((GuRefinementRecipe r) -> r.minRank().getLevel())
-                                .thenComparing(r -> r.id().toString()))
-                        .toList())
-                .orElseGet(ArrayList::new);
     }
 
     private static int countItemClient(Player player, ApertureData ap, Item item, boolean includeApertureGu) {
@@ -825,20 +945,26 @@ public class ApertureContainerScreen extends AbstractContainerScreen<ApertureMen
         return total;
     }
 
-    private static boolean isNearAltarClient(Player player) {
+    private static boolean scanNearAltarClient(Player player) {
         if (player.level() == null) return false;
         BlockPos center = player.blockPosition();
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-4, -2, -4), center.offset(4, 2, 4))) {
-            if (player.level().getBlockState(pos).is(ModBlocks.REFINEMENT_CAULDRON.get())) {
-                return true;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dy = -2; dy <= 2; dy++) {
+                for (int dz = -4; dz <= 4; dz++) {
+                    cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    if (player.level().getBlockState(cursor).is(ModBlocks.REFINEMENT_CAULDRON.get())) {
+                        return true;
+                    }
+                }
             }
         }
         return false;
     }
 
-    private static float computeClientSuccessChance(Player player, ApertureData ap, GuRefinementRecipe rec) {
+    private float computeClientSuccessChance(ApertureData ap, GuRefinementRecipe rec) {
         float c = rec.baseSuccessChance();
-        if (isNearAltarClient(player)) c += 0.12f;
+        if (cachedNearAltar) c += 0.12f;
         int rankAdv = ap.getRank().getLevel() - rec.minRank().getLevel();
         if (rankAdv > 0) c += rankAdv * 0.06f;
         c += ap.getDaoMarks(GuPath.WISDOM) * 0.004f;
